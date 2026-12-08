@@ -7,10 +7,10 @@ Statische PWA zur technischen Vorprüfung von Dichtheitskontrollen, Service und 
 Die App benötigt keinen Build-Schritt. Für Service-Worker und Offline-Betrieb über localhost starten:
 
 ```powershell
-npx --yes http-server . -p 8080
+node serve.mjs
 ```
 
-Dann `http://localhost:8080` öffnen. Alternativ eignet sich jede statische Dateiserver-Lösung.
+Dann `http://localhost:8080` öffnen. Das Serverskript nutzt nur Node.js-Bordmittel und bindet sich ausschließlich an localhost.
 
 ## GitHub Pages
 
@@ -23,6 +23,7 @@ Die Manifest-URLs und der Service-Worker verwenden relative Pfade, damit die App
 - `index.html` – Navigator und Berechnungslogik
 - `manifest.webmanifest` – Installationsmetadaten
 - `service-worker.js` – Offline-Cache und Aktualisierung
+- `serve.mjs` – lokaler HTTP-Server ohne Zusatzpakete
 - `icons/` – PWA- und Apple-Touch-Icons
 - `.github/workflows/pages.yml` – GitHub-Pages-Deployment
 
