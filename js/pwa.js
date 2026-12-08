@@ -1,5 +1,5 @@
 (()=>{
-  const APP_VERSION=document.querySelector('meta[name="app-version"]')?.content||'1.1.1';
+  const APP_VERSION=document.querySelector('meta[name="app-version"]')?.content||'1.1.2';
   const versionLabel=document.getElementById('app-version-label');
   if(versionLabel)versionLabel.textContent=APP_VERSION;
   const installBtn=document.getElementById('pwa-install');

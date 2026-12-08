@@ -1,4 +1,4 @@
-const CACHE_NAME = 'melzer-f-gas-navigator-v1.1.1';
+const CACHE_NAME = 'melzer-f-gas-navigator-v1.1.2';
 const APP_SHELL = [
   './',
   './index.html',

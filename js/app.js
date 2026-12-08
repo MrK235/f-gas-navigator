@@ -187,19 +187,25 @@ function calcNew(){showCustom('n');updateNewFields();const y=inputYear('n-year')
 ['n-year','n-system','n-ref-type','n-ac-type','n-power','n-split-kind','n-rf','n-gwp','n-group','n-safety','n-below50','n-monosplit','n-card','n-semiconductor'].forEach(id=>$(id)?.addEventListener('input',calcNew));document.querySelectorAll('input[name="n-cascade"]').forEach(x=>x.addEventListener('change',calcNew));
 calcLeak();calcService();calcNew();route(savedRoute());
 
-async function loadLegalMonitor(){
- const panel=$('legal-monitor');if(!panel)return;
+let monitorLoading=false;
+async function loadLegalMonitor(manual=false){
+ const panel=$('legal-monitor');if(!panel||monitorLoading)return;
  if(location.protocol==='file:'){panel.innerHTML='<div class="monitor-copy"><h3>Rechtsänderungs-Monitor</h3><p>Die Berechnungen funktionieren lokal. Den aktuellen EUR-Lex-Prüfstatus zeigt die GitHub-Pages-Version.</p></div>';return}
- const refresh=document.createElement('button');refresh.type='button';refresh.className='monitor-refresh';refresh.textContent='Status aktualisieren';refresh.addEventListener('click',()=>loadLegalMonitor());
+ monitorLoading=true;panel.setAttribute('aria-busy','true');
+ const oldButton=panel.querySelector('.monitor-refresh');if(oldButton){oldButton.disabled=true;oldButton.textContent='Aktualisiere …'}
+ if(manual){let loading=panel.querySelector('.monitor-feedback');if(!loading){loading=document.createElement('p');loading.className='monitor-feedback';panel.querySelector('.monitor-copy')?.append(loading)}loading.textContent='Veröffentlichten Prüfstatus laden …'}
+ const refresh=document.createElement('button');refresh.type='button';refresh.className='monitor-refresh';refresh.textContent='Status aktualisieren';refresh.addEventListener('click',()=>loadLegalMonitor(true));
  try{
   const response=await fetch('./data/legal-monitor.json',{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);
-  const status=await response.json();panel.classList.toggle('has-alerts',(status.pendingReview||[]).length>0);panel.replaceChildren();
+  const status=await response.json();panel.classList.toggle('has-alerts',(status.pendingReview||[]).length>0);panel.classList.remove('has-error');panel.replaceChildren();
   const copy=document.createElement('div');copy.className='monitor-copy';const heading=document.createElement('h3');heading.textContent='Rechtsänderungs-Monitor';copy.append(heading);
   const stamp=status.lastSuccessfulCheckAt?new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeStyle:'short'}).format(new Date(status.lastSuccessfulCheckAt)):'noch kein erfolgreicher Lauf';
   const pending=status.pendingReview||[];const summary=document.createElement('p');summary.textContent=pending.length?`${pending.length} neue EUR-Lex-Fundstelle${pending.length===1?'':'n'} warten auf fachliche Prüfung.`:`EUR-Lex wird wöchentlich abgefragt. Letzter erfolgreicher Lauf: ${stamp}.`;copy.append(summary);
   if(pending.length){const list=document.createElement('ul');list.className='monitor-list';for(const item of pending){const li=document.createElement('li');const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener';link.textContent=`${item.celex}${item.date?' · '+item.date:''} — ${item.title}`;li.append(link);list.append(li)}copy.append(list);const note=document.createElement('p');note.className='monitor-note';note.textContent='Die Rechtswerte werden erst nach fachlicher Prüfung angepasst.';copy.append(note)}
+  if(manual){const feedback=document.createElement('p');feedback.className='monitor-feedback';feedback.textContent=`Veröffentlichter Status neu geladen. Letzte EUR-Lex-Abfrage: ${stamp}.`;copy.append(feedback)}
   panel.append(copy,refresh);
- }catch(error){panel.classList.add('has-error');panel.replaceChildren();const copy=document.createElement('div');copy.className='monitor-copy';const heading=document.createElement('h3');heading.textContent='Rechtsänderungs-Monitor';const note=document.createElement('p');note.textContent='Der letzte gespeicherte Prüfstatus ist derzeit nicht abrufbar.';copy.append(heading,note);panel.append(copy,refresh)}
+ }catch(error){panel.classList.add('has-error');panel.replaceChildren();const copy=document.createElement('div');copy.className='monitor-copy';const heading=document.createElement('h3');heading.textContent='Rechtsänderungs-Monitor';const note=document.createElement('p');note.textContent='Der veröffentlichte Prüfstatus konnte nicht geladen werden.';copy.append(heading,note);if(manual){const feedback=document.createElement('p');feedback.className='monitor-feedback';feedback.textContent='Aktualisierung fehlgeschlagen. Bitte erneut versuchen.';copy.append(feedback)}panel.append(copy,refresh)}
+ finally{monitorLoading=false;panel.removeAttribute('aria-busy')}
 }
 loadLegalMonitor();
 
