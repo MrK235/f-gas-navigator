@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "source": "EUR-Lex CELLAR SPARQL",
+  "sourceUrl": "https://publications.europa.eu/webapi/rdf/sparql",
+  "monitorFrom": "2026-12-08",
+  "lastCheckedAt": null,
+  "lastSuccessfulCheckAt": null,
+  "trackedDocuments": ["32024R0573", "32026R0286", "32026R1975"],
+  "reviewedDocuments": ["32024R0573", "32026R0286", "32026R1975"],
+  "pendingReview": []
+}
+

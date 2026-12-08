@@ -1,0 +1,32 @@
+{
+  "legalBasis": {
+    "title": "Verordnung (EU) 2024/573 über fluorierte Treibhausgase",
+    "celex": "32024R0573",
+    "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32024R0573",
+    "consolidatedUrl": "https://eur-lex.europa.eu/legal-content/DE/ALL/?uri=CELEX:02024R0573-20240220",
+    "reviewedAt": "2026-12-08"
+  },
+  "exceptions": [
+    {
+      "title": "Halbleiter-Chiller",
+      "celex": "32026R0286",
+      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32026R0286",
+      "appliesFrom": "2027-01-01",
+      "appliesUntil": "2029-12-31"
+    },
+    {
+      "title": "Druckluft-Kältetrockner (CARD)",
+      "celex": "32026R1975",
+      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32026R1975",
+      "appliesFrom": "2027-01-01",
+      "appliesUntil": "2030-12-31"
+    }
+  ],
+  "maintenance": {
+    "monitor": "EUR-Lex CELLAR SPARQL",
+    "schedule": "Wöchentlich am Montag um 06:17 UTC",
+    "policy": "Fundstellen erzeugen einen Prüfhinweis. Grenzwerte werden erst nach fachlicher Prüfung geändert.",
+    "sourceUrl": "https://publications.europa.eu/webapi/rdf/sparql"
+  }
+}
+

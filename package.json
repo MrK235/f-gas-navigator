@@ -1,0 +1,10 @@
+{
+  "name": "melzer-f-gas-navigator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "monitor:legal": "node scripts/check-legal-updates.mjs"
+  }
+}
+
