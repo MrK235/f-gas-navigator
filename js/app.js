@@ -1,4 +1,4 @@
-import { assessNewRF, assessServiceRF, getLeakInspectionPlan, isCardExceptionEligible, isSemiconductorExceptionEligible } from './rules.mjs';
+const { assessNewRF, assessServiceRF, getLeakInspectionPlan, isCardExceptionEligible, isSemiconductorExceptionEligible } = globalThis.FGasRules;
 const RF=[
 {id:'open',name:'Nur Grenzwert anzeigen',gwp:null,group:'unknown'},
 {id:'R744',name:'R744 (CO₂)',gwp:1,group:'natural'},
@@ -189,6 +189,7 @@ calcLeak();calcService();calcNew();route(savedRoute());
 
 async function loadLegalMonitor(){
  const panel=$('legal-monitor');if(!panel)return;
+ if(location.protocol==='file:'){panel.innerHTML='<div class="monitor-copy"><h3>Rechtsänderungs-Monitor</h3><p>Die Berechnungen funktionieren lokal. Den aktuellen EUR-Lex-Prüfstatus zeigt die GitHub-Pages-Version.</p></div>';return}
  const refresh=document.createElement('button');refresh.type='button';refresh.className='monitor-refresh';refresh.textContent='Status aktualisieren';refresh.addEventListener('click',()=>loadLegalMonitor());
  try{
   const response=await fetch('./data/legal-monitor.json',{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);

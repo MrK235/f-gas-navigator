@@ -41,6 +41,8 @@ jobs:
           enablement: true
       - name: Restore logo asset
         run: base64 --decode assets/logo.png.b64 > assets/logo.png
+      - name: Build standalone HTML
+        run: npm run build:standalone
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:

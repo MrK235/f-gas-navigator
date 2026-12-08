@@ -1,5 +1,5 @@
 (()=>{
-  const APP_VERSION=document.querySelector('meta[name="app-version"]')?.content||'1.1.0';
+  const APP_VERSION=document.querySelector('meta[name="app-version"]')?.content||'1.1.1';
   const versionLabel=document.getElementById('app-version-label');
   if(versionLabel)versionLabel.textContent=APP_VERSION;
   const installBtn=document.getElementById('pwa-install');
@@ -33,7 +33,7 @@
     event.preventDefault();deferredInstall=event;if(!standalone())installBtn?.classList.add('show');
   });
   window.addEventListener('appinstalled',()=>{deferredInstall=null;installBtn?.classList.remove('show');hideBar()});
-  if(isIOS() && !standalone()) installBtn?.classList.add('show');
+  if(canUseSW() && isIOS() && !standalone()) installBtn?.classList.add('show');
   installBtn?.addEventListener('click',async()=>{
     if(deferredInstall){
       const promptEvent=deferredInstall;let choice=null;

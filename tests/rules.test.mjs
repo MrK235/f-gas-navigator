@@ -1,9 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  assessNewRF, assessServiceRF, getLeakInspectionPlan,
-  isCardExceptionEligible, isSemiconductorExceptionEligible
-} from '../js/rules.mjs';
+import '../js/rules.js';
+const { assessNewRF, assessServiceRF, getLeakInspectionPlan, isCardExceptionEligible, isSemiconductorExceptionEligible } = globalThis.FGasRules;
 
 test('Article 5 Annex I thresholds use strict lower bands and prescribed intervals', () => {
   assert.deepEqual([4.999, 5, 50, 500].map(tco2e => {

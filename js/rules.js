@@ -1,7 +1,8 @@
+(()=>{
 const fmt = value => new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 }).format(value);
 
 /** Returns the Article 5 interval plan for F-gases and Annex II group 1 gases. */
-export function getLeakInspectionPlan({ charge, group, gwp = 0, hermetic = false, residential = false, detection = false }) {
+function getLeakInspectionPlan({ charge, group, gwp = 0, hermetic = false, residential = false, detection = false }) {
   const annexII = group === 'annex2';
   const metric = annexII ? charge : charge * gwp / 1000;
   const low = annexII ? 1 : 5;
@@ -21,7 +22,7 @@ export function getLeakInspectionPlan({ charge, group, gwp = 0, hermetic = false
   };
 }
 
-export function assessServiceRF(app, y, r, src, below, nuclear) {
+function assessServiceRF(app, y, r, src, below, nuclear) {
   let legal = true, conditional = false, why = '';
   if (r.group === 'natural') why = 'Kein F-Gas: Die GWP-basierten Serviceverbote aus Art. 13 greifen nicht.';
   else if (src === 'none') why = 'Es wird kein Kältemittel nachgefüllt. Die hier geprüften Nachfüll-/Verwendungsverbote werden dadurch nicht ausgelöst.';
@@ -56,13 +57,13 @@ export function assessServiceRF(app, y, r, src, below, nuclear) {
   return { legal, conditional, why, cls, label: cls === 'ok' ? 'zulässig' : cls === 'warn' ? 'bedingt zulässig' : 'nicht zulässig' };
 }
 
-export const isCardExceptionEligible = ({ year, system, power }) =>
+const isCardExceptionEligible = ({ year, system, power }) =>
   system === 'chiller' && year >= 2027 && year <= 2030 && power > 0 && power <= 12;
 
-export const isSemiconductorExceptionEligible = ({ year, system, power, below50 }) =>
+const isSemiconductorExceptionEligible = ({ year, system, power, below50 }) =>
   system === 'chiller' && year >= 2027 && year <= 2029 && power > 0 && (power <= 12 || (power > 12 && below50));
 
-export function assessNewRF(rule, r) {
+function assessNewRF(rule, r) {
   if (!r || r.id === 'open') return { cls: 'info', label: 'nicht gewählt', reason: 'Kein Kältemittel ausgewählt.' };
   if (r.group === 'natural') return { cls: 'ok', label: 'zulässig', reason: r.name + ' ist kein fluoriertes Treibhausgas und liegt damit außerhalb der hier geprüften F-Gas-GWP-Grenze.' };
   if (rule.cardException && r.gwp >= 150) return { cls: 'warn', label: 'bedingt zulässig', reason: 'Für Druckluft-Kältetrockner gilt von 2027 bis 2030 eine befristete Ausnahme. Die Anlage muss nach Artikel 12 gekennzeichnet werden.' };
@@ -87,4 +88,7 @@ export function assessNewRF(rule, r) {
   if (rule.noFgas) return { cls: 'bad', label: 'nicht zulässig', reason: `Ab ${rule.year} sind in dieser Anlagenkategorie grundsätzlich keine fluorierten Kältemittel mehr zulässig.` };
   return { cls: 'bad', label: 'nicht zulässig', reason: `${r.name} mit GWP ${fmt(r.gwp)} erreicht die erforderliche Grenze <${fmt(rule.limit)} nicht.` };
 }
+
+globalThis.FGasRules=Object.freeze({getLeakInspectionPlan,assessServiceRF,isCardExceptionEligible,isSemiconductorExceptionEligible,assessNewRF});
+})();
 

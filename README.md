@@ -12,6 +12,10 @@ node serve.mjs
 
 Dann `http://localhost:8080` öffnen. Das Serverskript nutzt Node.js-Bordmittel und bindet sich ausschließlich an localhost.
 
+## Direkt als HTML-Datei öffnen
+
+`index.html` funktioniert auch per Doppelklick, solange die Ordner `js`, `css` und `assets` daneben liegen. Für eine einzelne, frei verschiebbare Datei `MELZER f-gas-navigator-standalone.html` öffnen. Diese Fassung wird mit `npm run build:standalone` aus den aktuellen Projektdateien erzeugt. Installations- und Offline-Funktionen der PWA sowie der aktuelle Rechtsmonitorstatus stehen bei GitHub Pages oder über einen lokalen HTTP-Server bereit.
+
 ## Tests
 
 ```powershell
@@ -37,9 +41,10 @@ Alle App-Ressourcen verwenden relative URLs, damit der Projektpfad von GitHub Pa
 ## Projektdateien
 
 - `index.html` – semantische Oberfläche und App-Shell
+- `MELZER f-gas-navigator-standalone.html` – direkt öffnende Einzeldatei
 - `css/` – getrennte Haupt-, PWA- und Rechtsmonitor-Styles
 - `js/app.js` – Oberfläche, Eingaben und Ergebnisdarstellung
-- `js/rules.mjs` – testbare Berechnungs- und Ausnahmeregeln
+- `js/rules.js` – testbare Berechnungs- und Ausnahmeregeln, auch beim direkten Öffnen der HTML-Datei ladbar
 - `js/pwa.js` und `js/theme-init.js` – Installations-, Offline- und Theme-Verhalten
 - `data/` – Rechtsquellen und veröffentlichter Prüfstatus
 - `assets/logo.png.b64`, `icons/` – Marken- und Installationsgrafiken; GitHub Actions stellt die PNG-Datei vor der Pages-Veröffentlichung wieder her

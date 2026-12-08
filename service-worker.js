@@ -1,4 +1,4 @@
-const CACHE_NAME = 'melzer-f-gas-navigator-v1.1.0';
+const CACHE_NAME = 'melzer-f-gas-navigator-v1.1.1';
 const APP_SHELL = [
   './',
   './index.html',
@@ -7,7 +7,7 @@ const APP_SHELL = [
   './css/monitor.css',
   './js/theme-init.js',
   './js/app.js',
-  './js/rules.mjs',
+  './js/rules.js',
   './js/pwa.js',
   './assets/logo.png',
   './data/legal-monitor.json',
