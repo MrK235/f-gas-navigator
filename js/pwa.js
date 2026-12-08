@@ -1,5 +1,5 @@
 (()=>{
-  const APP_VERSION=document.querySelector('meta[name="app-version"]')?.content||'1.1.2';
+  const APP_VERSION=document.querySelector('meta[name="app-version"]')?.content||'1.1.3';
   const versionLabel=document.getElementById('app-version-label');
   if(versionLabel)versionLabel.textContent=APP_VERSION;
   const installBtn=document.getElementById('pwa-install');
@@ -74,4 +74,3 @@
   // Expose version only for diagnostics; no interaction with the F-Gas calculations.
   window.MELZER_PWA_VERSION=APP_VERSION;
 })();
-

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'melzer-f-gas-navigator-v1.1.2';
+const CACHE_NAME = 'melzer-f-gas-navigator-v1.1.3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -77,4 +77,3 @@ self.addEventListener('fetch', event => {
     }
   })());
 });
-

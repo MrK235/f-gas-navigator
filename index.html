@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="F-Gase">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="application-name" content="MELZER F-Gase Navigator">
-<meta name="app-version" content="1.1.2">
+<meta name="app-version" content="1.1.3">
 <script src="./js/theme-init.js"></script>
 <link rel="stylesheet" href="./css/styles.css">
 
@@ -22,11 +22,11 @@
 <link rel="stylesheet" href="./css/monitor.css">
 </head>
 <body>
-<header><div class="header"><div class="brandlockup"><div class="logo-wrap"><img class="logo" src="./assets/logo.png" alt="Melzer Kälte Klima Lüftung"></div><div class="brandcopy"><div class="eyebrow">Melzer Kälte · Klima · Lüftung</div><h1>F-Gase Navigator</h1><div class="sub">Kompakte Vorprüfung für Dichtheitsprüfung, Service und Neuanlagen</div></div></div><div class="header-actions"><button class="pwa-install" id="pwa-install" type="button" title="Als App installieren" aria-label="F-Gase Navigator installieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span>Installieren</span></button><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Darstellung: Automatisch" title="Darstellung: Auto → Hell → Dunkel"><span class="theme-glyph" aria-hidden="true"><svg class="theme-auto" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><svg class="theme-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="theme-moon" viewBox="0 0 24 24"><path d="M20 15.4A8 8 0 0 1 8.6 4 8.1 8.1 0 1 0 20 15.4Z"/></svg></span><span id="theme-label">Auto</span></button><div class="version">VO (EU) 2024/573 · Logikstand 08.12.2026 · App <span id="app-version-label">1.1.2</span></div></div></div></header>
+<header><div class="header"><div class="brandlockup"><div class="logo-wrap"><img class="logo" src="./assets/logo.png" alt="Melzer Kälte Klima Lüftung"></div><div class="brandcopy"><div class="eyebrow">Melzer Kälte · Klima · Lüftung</div><h1>F-Gase Navigator</h1><div class="sub">Kompakte Vorprüfung für Dichtheitsprüfung, Service und Neuanlagen</div></div></div><div class="header-actions"><button class="pwa-install" id="pwa-install" type="button" title="Als App installieren" aria-label="F-Gase Navigator installieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span>Installieren</span></button><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Darstellung: Automatisch" title="Darstellung: Auto → Hell → Dunkel"><span class="theme-glyph" aria-hidden="true"><svg class="theme-auto" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><svg class="theme-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="theme-moon" viewBox="0 0 24 24"><path d="M20 15.4A8 8 0 0 1 8.6 4 8.1 8.1 0 1 0 20 15.4Z"/></svg></span><span id="theme-label">Auto</span></button><div class="version">VO (EU) 2024/573 · Logikstand 08.12.2026 · App <span id="app-version-label">1.1.3</span></div></div></div></header>
 <main>
   <section class="hero">
     <section class="legal-monitor" id="legal-monitor" aria-live="polite" aria-atomic="true"><p>EUR-Lex-Rechtsmonitor wird geladen …</p></section>
-    <div class="hero-head"><div class="hero-copy"><h2>Schnell zur passenden F-Gase-Aussage</h2><p>Wenige Eingaben, klare Kernaussage und erweiterte Details nur bei Bedarf.</p></div><div class="main-actions" aria-label="Ausgabe"><button class="main-action" id="pdf-result" type="button" title="Als PDF speichern" aria-label="Aktuelles Ergebnis als PDF speichern"><svg viewBox="0 0 24 24"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v5h5M8.5 16h2a2 2 0 0 0 0-4h-2v6M14 12v6M14 12h3M14 15h2.5"/></svg></button></div></div><div class="routes">
+    <div class="hero-head"><div class="hero-copy"><h2>Schnell zur passenden F-Gase-Aussage</h2><p>Wenige Eingaben, klare Kernaussage und erweiterte Details nur bei Bedarf.</p></div><div class="main-actions" aria-label="Ausgabe"><button class="main-action" id="pdf-result" type="button" title="Aktuelles Ergebnis als PDF speichern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.5h7l4 4V21H7a2 2 0 0 1-2-2V4.5a2 2 0 0 1 2-2Z"/><path d="M14 2.5V7h4M8 12h7M8 16h7"/></svg><span>Als PDF speichern</span></button></div></div><div class="routes">
       <button class="route" data-route="leak" aria-controls="ws-leak" aria-pressed="false"><span class="icon">Art. 5 / 6</span><strong>Häufigkeit Dichtheitsprüfung</strong><span>Füllmenge und Kältemittel → Prüfintervall und Leckage-Erkennung.</span></button>
       <button class="route" data-route="service" aria-controls="ws-service" aria-pressed="false"><span class="icon">Art. 13</span><strong>Service</strong><span>Bestandsanlage → GWP-Grenzen, Frischware, reclaimed/recycled und Stichtage.</span></button>
       <button class="route" data-route="new" aria-controls="ws-new" aria-pressed="false"><span class="icon">Anhang IV</span><strong>Neuanlage</strong><span>Anwendungsfall → zulässiger GWP-Bereich heute und in den relevanten Folgejahren.</span></button>
@@ -113,4 +113,3 @@
 <script defer src="./js/pwa.js"></script>
 </body>
 </html>
-
