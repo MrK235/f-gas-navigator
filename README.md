@@ -49,7 +49,7 @@ Alle App-Ressourcen verwenden relative URLs, damit der Projektpfad von GitHub Pa
 - `data/` – Rechtsquellen und veröffentlichter Prüfstatus
 - `assets/logo.png.b64`, `icons/` – Marken- und Installationsgrafiken; GitHub Actions stellt die PNG-Datei vor der Pages-Veröffentlichung wieder her
 - `tests/` – Node-Testmatrix ohne zusätzliche Pakete
-- `scripts/check-legal-updates.mjs` – EUR-Lex CELLAR-Abfrage und Issue-Aktualisierung
+- `scripts/check-legal-updates.mjs` – EUR-Lex CELLAR-Abfrage und Aktualisierung des Prüfstatus
 - `.github/workflows/` – GitHub-Pages-Deployment und Rechtsmonitor
 
 ## Hinweis

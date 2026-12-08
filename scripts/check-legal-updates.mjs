@@ -9,17 +9,19 @@ const MONITOR_FILE = path.join(REPO_ROOT, 'data', 'legal-monitor.json');
 export function buildSparqlQuery(trackedDocuments) {
   const values = trackedDocuments.map(id => `<http://publications.europa.eu/resource/celex/${id}>`).join(' ');
   return `PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
 SELECT DISTINCT ?actId ?date ?title WHERE {
   VALUES ?relation { cdm:resource_legal_amends_resource_legal cdm:resource_legal_based_on_resource_legal cdm:resource_legal_corrects_resource_legal }
-  VALUES ?trackedWork { ${values} }
-  ?act ?relation ?trackedWork ; cdm:work_id_document ?actId .
+  VALUES ?trackedCelex { ${values} }
+  ?trackedWork owl:sameAs ?trackedCelex .
+  ?act ?relation ?trackedWork ; cdm:resource_legal_id_celex ?actId .
   OPTIONAL { ?act cdm:work_date_document ?date . }
   OPTIONAL {
     ?expression cdm:expression_belongs_to_work ?act ;
                 cdm:expression_uses_language <http://publications.europa.eu/resource/authority/language/ENG> ;
                 cdm:expression_title ?title .
   }
-}`;
+} LIMIT 500`;
 }
 
 export function collectPendingActs(bindings, monitor) {
@@ -27,7 +29,7 @@ export function collectPendingActs(bindings, monitor) {
   const existing = new Map((monitor.pendingReview ?? []).filter(item => !reviewed.has(item.celex)).map(item => [item.celex, item]));
   for (const row of bindings) {
     const rawId = row.actId?.value ?? '';
-    const celex = rawId.match(/\b\d{5}[A-Z]\d{4}\b/)?.[0] ?? '';
+    const celex = rawId.match(/\d{5}[A-Z]\d{4}(?:R\(\d{2}\))?/)?.[0] ?? '';
     const date = row.date?.value?.slice(0, 10) ?? '';
     if (!celex || reviewed.has(celex) || (date && date < monitor.monitorFrom)) continue;
     existing.set(celex, {
@@ -40,7 +42,7 @@ export function collectPendingActs(bindings, monitor) {
   return [...existing.values()].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || a.celex.localeCompare(b.celex));
 }
 
-async function fetchCellarRows(trackedDocuments) {
+export async function fetchCellarRows(trackedDocuments) {
   const query = buildSparqlQuery(trackedDocuments);
   const response = await fetch(CELLAR_ENDPOINT, {
     method: 'POST',
@@ -48,11 +50,14 @@ async function fetchCellarRows(trackedDocuments) {
       'content-type': 'application/x-www-form-urlencoded; charset=UTF-8',
       accept: 'application/sparql-results+json'
     },
-    body: new URLSearchParams({ query })
+    body: new URLSearchParams({ query }),
+    signal: AbortSignal.timeout(45000)
   });
   if (!response.ok) throw new Error(`CELLAR-Abfrage fehlgeschlagen: HTTP ${response.status}`);
   const json = await response.json();
   if (!Array.isArray(json?.results?.bindings)) throw new Error('CELLAR lieferte kein SPARQL-JSON mit Ergebnissen.');
+  if (json.results.bindings.length === 0) throw new Error('CELLAR lieferte keine verknüpften Rechtsakte; Abfrage und Metadaten müssen geprüft werden.');
+  if (json.results.bindings.length >= 500) throw new Error('CELLAR-Ergebnis erreicht das Limit 500; die Abfrage könnte Fundstellen abschneiden.');
   return json.results.bindings;
 }
 
