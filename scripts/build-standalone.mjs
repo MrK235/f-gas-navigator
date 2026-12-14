@@ -11,7 +11,7 @@ export async function buildStandalone() {
     if (!html.includes(oldText)) throw new Error(`Standalone-Vorlage fehlt: ${oldText}`);
     html = html.replace(oldText, newText);
   };
-  for (const name of ['styles', 'pwa', 'monitor']) {
+  for (const name of ['styles', 'pwa']) {
     const css = await readFile(path.join(root, 'css', `${name}.css`), 'utf8');
     replaceRequired(`<link rel="stylesheet" href="./css/${name}.css">`, `<style>\n${css}\n</style>`);
   }
@@ -30,4 +30,3 @@ export async function buildStandalone() {
 if (typeof process !== 'undefined' && process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   buildStandalone().then(file => console.log(file)).catch(error => { console.error(error); process.exitCode = 1; });
 }
-

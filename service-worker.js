@@ -1,16 +1,14 @@
-const CACHE_NAME = 'melzer-f-gas-navigator-v1.1.4';
+const CACHE_NAME = 'melzer-f-gas-navigator-v1.1.5';
 const APP_SHELL = [
   './',
   './index.html',
   './css/styles.css',
   './css/pwa.css',
-  './css/monitor.css',
   './js/theme-init.js',
   './js/app.js',
   './js/rules.js',
   './js/pwa.js',
   './assets/logo.png',
-  './data/legal-monitor.json',
   './data/legal-sources.json',
   './manifest.webmanifest',
   './icons/icon-192.png',
@@ -47,19 +45,6 @@ self.addEventListener('fetch', event => {
         return response;
       } catch {
         return (await caches.match(request)) || (await caches.match('./index.html')) || Response.error();
-      }
-    })());
-    return;
-  }
-
-  if (new URL(request.url).pathname.endsWith('/data/legal-monitor.json')) {
-    event.respondWith((async () => {
-      try {
-        const response = await fetch(request, { cache: 'no-store' });
-        if (response.ok) (await caches.open(CACHE_NAME)).put(request, response.clone());
-        return response;
-      } catch {
-        return (await caches.match(request)) || Response.error();
       }
     })());
     return;
