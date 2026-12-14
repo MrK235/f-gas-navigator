@@ -1,13 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../js/rules.js';
-const { assessNewRF, assessServiceRF, getLeakInspectionPlan, isCardExceptionEligible, isSemiconductorExceptionEligible } = globalThis.FGasRules;
+const {
+  assessNewRF,
+  assessNewRFOverview,
+  assessServiceRF,
+  getLeakInspectionPlan,
+  getNewEquipmentRule,
+  isCardExceptionEligible,
+  isSemiconductorExceptionEligible
+} = globalThis.FGasRules;
 
 test('Article 5 Annex I thresholds use strict lower bands and prescribed intervals', () => {
-  assert.deepEqual([4.999, 5, 50, 500].map(tco2e => {
-    const result = getLeakInspectionPlan({ charge: tco2e, gwp: 1000, group: 'annex1' });
-    return [result.belowThreshold, result.interval, result.mandatoryDetection];
-  }), [[true, 12, false], [false, 12, false], [false, 6, false], [false, 3, true]]);
+  assert.deepEqual(
+    [4.999, 5, 50, 500].map(tco2e => {
+      const result = getLeakInspectionPlan({ charge: tco2e, gwp: 1000, group: 'annex1' });
+      return [result.belowThreshold, result.interval, result.mandatoryDetection];
+    }),
+    [
+      [true, 12, false],
+      [false, 12, false],
+      [false, 6, false],
+      [false, 3, true]
+    ]
+  );
 });
 
 test('leak detection doubles intervals and does not remove the 500 tCO2e requirement', () => {
@@ -17,24 +33,38 @@ test('leak detection doubles intervals and does not remove the 500 tCO2e require
 });
 
 test('Annex II group 1 uses kilogram thresholds', () => {
-  assert.deepEqual([0.999, 1, 10, 100].map(charge => {
-    const result = getLeakInspectionPlan({ charge, group: 'annex2' });
-    return [result.belowThreshold, result.interval, result.mandatoryDetection];
-  }), [[true, 12, false], [false, 12, false], [false, 6, false], [false, 3, true]]);
+  assert.deepEqual(
+    [0.999, 1, 10, 100].map(charge => {
+      const result = getLeakInspectionPlan({ charge, group: 'annex2' });
+      return [result.belowThreshold, result.interval, result.mandatoryDetection];
+    }),
+    [
+      [true, 12, false],
+      [false, 12, false],
+      [false, 6, false],
+      [false, 3, true]
+    ]
+  );
 });
 
 test('hermetic and residential exemptions apply only below their stated limits', () => {
   assert.equal(getLeakInspectionPlan({ charge: 9.99, gwp: 1000, group: 'annex1', hermetic: true }).exempt, true);
   assert.equal(getLeakInspectionPlan({ charge: 10, gwp: 1000, group: 'annex1', hermetic: true }).exempt, false);
-  assert.equal(getLeakInspectionPlan({ charge: 2.99, gwp: 10000, group: 'annex1', hermetic: true, residential: true }).exempt, true);
-  assert.equal(getLeakInspectionPlan({ charge: 3, gwp: 10000, group: 'annex1', hermetic: true, residential: true }).exempt, false);
+  assert.equal(
+    getLeakInspectionPlan({ charge: 2.99, gwp: 10000, group: 'annex1', hermetic: true, residential: true }).exempt,
+    true
+  );
+  assert.equal(
+    getLeakInspectionPlan({ charge: 3, gwp: 10000, group: 'annex1', hermetic: true, residential: true }).exempt,
+    false
+  );
   assert.equal(getLeakInspectionPlan({ charge: 1.99, group: 'annex2', hermetic: true }).exempt, true);
   assert.equal(getLeakInspectionPlan({ charge: 2, group: 'annex2', hermetic: true }).exempt, false);
 });
 
 test('Article 13 service dates distinguish fresh, reclaimed and recycled refrigerant', () => {
   const high = { id: 'R404A', group: 'annex1', gwp: 2500 };
-  assert.equal(assessServiceRF('refrigeration', 2025, high, 'fresh', false, false).legal, false);
+  assert.equal(assessServiceRF('refrigeration', 2025, high, 'virgin', false, false).legal, false);
   assert.equal(assessServiceRF('refrigeration', 2029, high, 'reclaimed', false, false).conditional, true);
   assert.equal(assessServiceRF('refrigeration', 2030, high, 'recycled', false, false).legal, false);
   assert.equal(assessServiceRF('ac', 2031, high, 'reclaimed', false, false).conditional, true);
@@ -43,10 +73,10 @@ test('Article 13 service dates distinguish fresh, reclaimed and recycled refrige
 
 test('the 2032 GWP 750 service restriction applies to stationary refrigeration only', () => {
   const refrigerant = { id: 'R448A', group: 'annex1', gwp: 750 };
-  assert.equal(assessServiceRF('refrigeration', 2032, refrigerant, 'fresh', false, false).legal, false);
+  assert.equal(assessServiceRF('refrigeration', 2032, refrigerant, 'virgin', false, false).legal, false);
   assert.equal(assessServiceRF('refrigeration', 2032, refrigerant, 'reclaimed', false, false).conditional, true);
-  assert.equal(assessServiceRF('chiller', 2032, refrigerant, 'fresh', false, false).legal, true);
-  assert.equal(assessServiceRF('refrigeration', 2032, refrigerant, 'fresh', false, true).conditional, true);
+  assert.equal(assessServiceRF('chiller', 2032, refrigerant, 'virgin', false, false).legal, true);
+  assert.equal(assessServiceRF('refrigeration', 2032, refrigerant, 'virgin', false, true).conditional, true);
 });
 
 test('CARD exception eligibility is limited to chillers up to 12 kW in 2027–2030', () => {
@@ -59,16 +89,174 @@ test('CARD exception eligibility is limited to chillers up to 12 kW in 2027–20
 test('semiconductor exception follows both chiller power bands and dates', () => {
   assert.equal(isSemiconductorExceptionEligible({ year: 2027, system: 'chiller', power: 12, below50: false }), true);
   assert.equal(isSemiconductorExceptionEligible({ year: 2029, system: 'chiller', power: 12.01, below50: true }), true);
-  assert.equal(isSemiconductorExceptionEligible({ year: 2029, system: 'chiller', power: 12.01, below50: false }), false);
+  assert.equal(
+    isSemiconductorExceptionEligible({ year: 2029, system: 'chiller', power: 12.01, below50: false }),
+    false
+  );
   assert.equal(isSemiconductorExceptionEligible({ year: 2030, system: 'chiller', power: 12, below50: true }), false);
 });
 
 test('exception allowances stop at the qualifying GWP boundary and require label note', () => {
-  const card = assessNewRF({ limit: 150, cardException: true }, { id: 'X', name: 'Testgas', group: 'annex1', gwp: 150 });
+  const card = assessNewRF(
+    { limit: 150, cardException: true },
+    { id: 'X', name: 'Testgas', group: 'annex1', gwp: 150 }
+  );
   assert.equal(card.label, 'bedingt zulässig');
   assert.match(card.reason, /Artikel 12/);
-  const semi = assessNewRF({ limit: 750, power: 13, below50: true, semiconductorException: true }, { id: 'X', name: 'Testgas', group: 'annex1', gwp: 750 });
+  const semi = assessNewRF(
+    { limit: 750, power: 13, below50: true, semiconductorException: true },
+    { id: 'X', name: 'Testgas', group: 'annex1', gwp: 750 }
+  );
   assert.equal(semi.label, 'bedingt zulässig');
-  assert.equal(assessNewRF({ limit: 750, power: 13, below50: false, semiconductorException: false }, { id: 'X', name: 'Testgas', group: 'annex1', gwp: 750 }).label, 'nicht zulässig');
+  assert.equal(
+    assessNewRF(
+      { limit: 750, power: 13, below50: false, semiconductorException: false },
+      { id: 'X', name: 'Testgas', group: 'annex1', gwp: 750 }
+    ).label,
+    'nicht zulässig'
+  );
 });
 
+/* ---------- Herkunft / Eingaben werden validiert (statt still als Frischware behandelt) ---------- */
+
+test('assessServiceRF rejects unknown refrigerant origins and applications', () => {
+  const gas = { id: 'R404A', group: 'annex1', gwp: 3922 };
+  assert.throws(() => assessServiceRF('refrigeration', 2026, gas, 'fresh', false, false), RangeError);
+  assert.throws(() => assessServiceRF('boiler', 2026, gas, 'virgin', false, false), RangeError);
+});
+
+test('service: "no refill" and natural refrigerants never trigger the GWP service bans', () => {
+  const high = { id: 'R404A', group: 'annex1', gwp: 3922 };
+  const none = assessServiceRF('refrigeration', 2035, high, 'none', false, false);
+  assert.equal(none.legal, true);
+  assert.equal(none.cls, 'ok');
+  const co2 = assessServiceRF('refrigeration', 2035, { id: 'R744', group: 'natural', gwp: 1 }, 'virgin', false, false);
+  assert.equal(co2.cls, 'ok');
+  assert.match(co2.why, /Kein F-Gas/);
+});
+
+test('service: ac branch only bans Annex I gases (documented behaviour, see review P1)', () => {
+  const customAnnex2 = { id: 'custom', group: 'annex2', gwp: 3000 };
+  assert.equal(assessServiceRF('ac', 2026, customAnnex2, 'virgin', false, false).legal, true);
+  assert.equal(assessServiceRF('refrigeration', 2026, customAnnex2, 'virgin', false, false).legal, false);
+});
+
+/* ---------- Anhang IV: Regelermittlung (vorher ungetestet im UI) ---------- */
+
+const rule = (over = {}) =>
+  getNewEquipmentRule({ year: 2026, system: 'refrigeration', refType: 'field', power: 0, ...over });
+const summary = r => [r.limit, r.noFgas, r.tag];
+
+test('Annex IV Nr. 5: stationary field-erected refrigeration steps from <2.500 to <150 in 2030', () => {
+  assert.deepEqual(summary(rule({ year: 2025 })), [2500, false, 'GWP <2.500']);
+  assert.deepEqual(summary(rule({ year: 2029 })), [2500, false, 'GWP <2.500']);
+  assert.deepEqual(summary(rule({ year: 2030 })), [150, false, 'GWP <150']);
+  const below50 = rule({ year: 2026, below50: true });
+  assert.equal(below50.limit, null);
+  assert.equal(below50.exception, true);
+});
+
+test('Annex IV Nr. 4: self-contained refrigeration is <150 from 2025', () => {
+  assert.deepEqual(summary(rule({ refType: 'self', year: 2025 })), [150, false, 'GWP <150']);
+});
+
+test('Annex IV Nr. 6: central multipack uses the 40 kW boundary and cascade primary circuit', () => {
+  const base = { refType: 'multipack', year: 2026 };
+  assert.equal(rule({ ...base, power: 40 }).limit, 150);
+  assert.equal(rule({ ...base, power: 40, cascade: true }).limit, 1500);
+  assert.equal(rule({ ...base, power: 40 }).onlyAnnex1, true);
+  const small = rule({ ...base, power: 39.9 });
+  assert.equal(small.limit, 2500);
+  assert.match(small.scope, /allgemeine Kälteregel/);
+  assert.ok(small.note, 'der Rückfall auf die allgemeine Regel wird im Ergebnis erklärt (Review P4)');
+});
+
+test('Annex IV Nr. 7: chiller thresholds at 12 kW and the 2027 / 2032 steps', () => {
+  const chiller = over => getNewEquipmentRule({ year: 2026, system: 'chiller', power: 10, ...over });
+  assert.deepEqual(summary(chiller({ year: 2026 })), [2500, false, 'HFKW <2.500']);
+  assert.deepEqual(summary(chiller({ year: 2027 })), [150, false, 'GWP <150']);
+  assert.deepEqual(summary(chiller({ year: 2032 })), [null, true, 'kein F-Gas']);
+  assert.deepEqual(summary(chiller({ year: 2027, power: 12.5 })), [750, false, 'GWP <750']);
+  assert.deepEqual(summary(chiller({ year: 2040, power: 12.5 })), [750, false, 'GWP <750']);
+});
+
+test('Annex IV Nr. 8: self-contained AC bands (≤12, ≤50, >50 kW) with the 750 safety fallback', () => {
+  const ac = over => getNewEquipmentRule({ year: 2027, system: 'ac', acType: 'self', power: 10, ...over });
+  assert.deepEqual(summary(ac()), [150, false, 'GWP <150']);
+  assert.equal(ac().fallback, 750);
+  assert.deepEqual(summary(ac({ power: 30, year: 2026 })), [null, false, 'Keine spezifische neue GWP-Stufe']);
+  assert.equal(ac({ power: 30 }).limit, 150);
+  assert.equal(ac({ power: 80, year: 2029 }).limit, null);
+  assert.equal(ac({ power: 80, year: 2030 }).limit, 150);
+  assert.equal(ac({ year: 2032 }).noFgas, true);
+});
+
+test('Annex IV Nr. 9: split AC depends on kW band, air/water vs. air/air and mono-split', () => {
+  const split = over =>
+    getNewEquipmentRule({ year: 2027, system: 'ac', acType: 'split', power: 8, splitKind: 'airwater', ...over });
+  assert.equal(split().limit, 150);
+  assert.equal(split({ splitKind: 'airair' }).limit, null);
+  assert.equal(split({ splitKind: 'airair', year: 2029 }).limit, 150);
+  assert.equal(split({ year: 2035 }).noFgas, true);
+  assert.equal(split({ power: 20, year: 2029 }).limit, 750);
+  assert.equal(split({ power: 20, year: 2033 }).limit, 150);
+  const mono = split({ year: 2025, splitKind: 'other', monoSplit: true });
+  assert.deepEqual(summary(mono), [750, false, 'Mono-Split: GWP <750']);
+  assert.equal(mono.onlyAnnex1, true);
+});
+
+test('exceptions are only attached when their eligibility conditions hold', () => {
+  const chiller = over =>
+    getNewEquipmentRule({ year: 2028, system: 'chiller', power: 10, card: true, semiconductor: true, ...over });
+  assert.equal(chiller().cardException, true);
+  assert.equal(chiller().semiconductorException, true);
+  assert.equal(chiller({ year: 2031 }).cardException, false);
+  assert.equal(chiller({ power: 20 }).cardException, false);
+  assert.equal(chiller({ power: 20 }).semiconductorException, false);
+  assert.equal(chiller({ power: 20, below50: true }).semiconductorException, true);
+});
+
+test('unknown technology is rejected', () => {
+  assert.throws(() => getNewEquipmentRule({ year: 2026, system: 'sauna' }), RangeError);
+});
+
+/* ---------- Überblicksbewertung nutzt strukturierte Timeline statt Textparsing ---------- */
+
+test('overview downgrades gases that a later, already fixed step excludes', () => {
+  const r32 = { id: 'R32', name: 'R32', group: 'annex1', gwp: 675 };
+  const r290 = { id: 'R290', name: 'R290', group: 'natural', gwp: 0.02 };
+  const r454c = { id: 'R454C', name: 'R454C', group: 'annex1', gwp: 146 };
+  const now = getNewEquipmentRule({ year: 2028, system: 'ac', acType: 'split', power: 20 });
+  assert.equal(assessNewRF(now, r32).cls, 'ok');
+  const later = assessNewRFOverview(now, r32);
+  assert.equal(later.cls, 'warn');
+  assert.match(later.reason, /GWP <150 ab 2033/);
+  assert.equal(assessNewRFOverview(now, r290).cls, 'ok');
+  const small = getNewEquipmentRule({ year: 2030, system: 'chiller', power: 10 });
+  assert.match(assessNewRFOverview(small, r454c).reason, /nicht fluorierte/);
+});
+
+test('overview text does not depend on German display wording (no regex on labels)', () => {
+  const rewritten = getNewEquipmentRule({ year: 2028, system: 'ac', acType: 'split', power: 20 });
+  rewritten.timeline.forEach(entry => {
+    entry.text = 'umformuliert';
+  });
+  const r32 = { id: 'R32', name: 'R32', group: 'annex1', gwp: 675 };
+  assert.equal(assessNewRFOverview(rewritten, r32).cls, 'warn');
+});
+
+test('status vocabulary is limited to four terms', () => {
+  const allowed = new Set(['zulässig', 'bedingt zulässig', 'nicht zulässig', 'gesondert prüfen', 'nicht gewählt']);
+  const gases = [
+    { id: 'a', name: 'A', group: 'annex1', gwp: 100 },
+    { id: 'b', name: 'B', group: 'annex1', gwp: 3000 },
+    { id: 'c', name: 'C', group: 'annex2', gwp: 1 },
+    { id: 'd', name: 'D', group: 'natural', gwp: 1 }
+  ];
+  for (const year of [2025, 2027, 2030, 2033, 2036])
+    for (const system of ['refrigeration', 'chiller', 'ac'])
+      for (const safety of [false, true]) {
+        const r = getNewEquipmentRule({ year, system, power: 30, safety, below50: safety });
+        for (const g of gases) assert.ok(allowed.has(assessNewRF(r, g).label), `${year}/${system}/${g.id}`);
+      }
+});

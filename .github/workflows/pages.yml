@@ -7,27 +7,13 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# Gemeinsame Gruppe mit dem Rechtsmonitor, damit nie zwei Deployments parallel laufen.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  monitor-check:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Probe EUR-Lex CELLAR without publishing
-        run: npm run monitor:probe
   quality:
     runs-on: ubuntu-latest
     steps:
@@ -37,10 +23,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run rule and monitor tests
+      - name: Run rule, structure and monitor tests
         run: npm test
+      - name: Check formatting
+        run: npm run format:check
+
   deploy:
     needs: quality
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -48,20 +41,22 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Restore logo asset
-        run: base64 --decode assets/logo.png.b64 > assets/logo.png
-      - name: Build standalone HTML
-        run: npm run build:standalone
-      - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v3
+      # Der Wochen-Monitor (legal-monitor.yml) fragt CELLAR ab. Ein Probe-Lauf bei jedem Push
+      # lieferte ein flackerndes Signal ohne Einfluss auf das Deployment und entfällt daher.
+      - name: Build site artifact (nur App-Dateien, kein .github/tests/scripts)
+        run: npm run build:site
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
         with:
-          path: .
-      - name: Wait for artifact indexing
-        run: sleep 10
+          path: _site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

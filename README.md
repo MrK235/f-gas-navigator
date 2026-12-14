@@ -14,7 +14,7 @@ Dann `http://localhost:8080` öffnen. Das Serverskript nutzt Node.js-Bordmittel 
 
 ## Direkt als HTML-Datei öffnen
 
-`index.html` funktioniert auch per Doppelklick, solange die Ordner `js`, `css` und `assets` daneben liegen. Für eine einzelne, frei verschiebbare Datei `MELZER f-gas-navigator-standalone.html` öffnen. Diese Fassung wird mit `npm run build:standalone` aus den aktuellen Projektdateien erzeugt. Installations- und Offline-Funktionen der PWA stehen bei GitHub Pages oder über einen lokalen HTTP-Server bereit.
+`index.html` funktioniert auch per Doppelklick, solange die Ordner `js`, `css` und `assets` daneben liegen (`assets/logo.png` ist direkt im Repository eingecheckt). Für eine einzelne, frei verschiebbare Datei `MELZER f-gas-navigator-standalone.html` öffnen. Diese Fassung wird mit `npm run build:standalone` aus den aktuellen Projektdateien erzeugt. Installations- und Offline-Funktionen der PWA stehen bei GitHub Pages oder über einen lokalen HTTP-Server bereit.
 
 ## Tests
 
@@ -22,7 +22,38 @@ Dann `http://localhost:8080` öffnen. Das Serverskript nutzt Node.js-Bordmittel 
 npm test
 ```
 
-Die Testmatrix deckt Schwellenwechsel in Artikel 5, Ausnahmen für hermetische Anlagen, Service-Stichtage aus Artikel 13, Chiller-Ausnahmen und die Erkennung neuer Rechtsfundstellen ab.
+Die Testmatrix deckt Schwellenwechsel in Artikel 5, Ausnahmen für hermetische Anlagen, Service-Stichtage aus Artikel 13, die komplette Anhang-IV-Regelermittlung für Neuanlagen, Chiller-Ausnahmen, die Erkennung neuer Rechtsfundstellen, das Cache-Verhalten des Service Workers sowie Struktur- und Synchronitätsprüfungen (Version, Rechtsregister, Standalone-Datei) ab.
+
+## Version und Rechtsregister pflegen
+
+Es gibt je eine Quelle der Wahrheit:
+
+- **App-Version:** `version` in `package.json`.
+- **Logikstand und Rechtsquellen:** `data/legal-sources.json` (`legalBasis.reviewedAt`, `references`, `exceptions`).
+
+Nach Änderungen daran läuft
+
+```powershell
+npm run sync
+npm run build:standalone
+```
+
+`npm run sync` schreibt Version und Logikstand in `index.html`, den Cache-Namen in `service-worker.js` und erzeugt `js/legal-data.js` (die App liest die Rechtsquellen daraus, damit sie auch beim Öffnen per Doppelklick funktionieren). `npm test` schlägt fehl, wenn eines davon oder die Standalone-Datei veraltet ist.
+
+## Formatierung
+
+Der Code ist mit Prettier formatiert (`.prettierrc.json`); die Laufzeit bleibt ohne Build-Schritt.
+
+```powershell
+npm run format        # formatieren
+npm run format:check  # prüfen (läuft auch in CI)
+```
+
+## Bedienung
+
+- **Link kopieren** teilt die aktuelle Prüfung samt allen Eingaben (z. B. `#leak?rf=R404A&charge=12`). Beim Öffnen des Links wird der Zustand wiederhergestellt; ohne Link startet jede Sitzung frisch.
+- **Ergebnis als PDF** erzeugt ein Protokoll mit Logo, Datum, App-Version, Logikstand, allen Eingaben, aufgeklappten Rechtsgrundlagen und dem Haftungshinweis.
+- Fehlermeldungen erscheinen erst beim Verlassen eines Feldes; während der Eingabe bleibt das letzte gültige Ergebnis stehen.
 
 ## Automatische Rechtsquellen-Prüfung
 
@@ -34,7 +65,7 @@ Die Quellenprüfung ändert Grenzwerte absichtlich nicht automatisch. Nach fachl
 
 ## GitHub Pages
 
-Der Workflow unter `.github/workflows/pages.yml` veröffentlicht den Repository-Inhalt nach Push auf `main`. Pages muss in den Repository-Einstellungen unter **Settings → Pages → Build and deployment** GitHub Actions als Quelle verwenden.
+Der Workflow unter `.github/workflows/pages.yml` führt Tests und Formatprüfung aus und veröffentlicht danach nach Push auf `main` genau die App-Dateien (`npm run build:site` → `_site/`, ohne `.github`, `tests`, `scripts`). Der Rechtsmonitor (`legal-monitor.yml`) hat bewusst nur `contents: write` und deployt nicht. Pages muss in den Repository-Einstellungen unter **Settings → Pages → Build and deployment** GitHub Actions als Quelle verwenden.
 
 Alle App-Ressourcen verwenden relative URLs, damit der Projektpfad von GitHub Pages funktioniert.
 
@@ -44,11 +75,14 @@ Alle App-Ressourcen verwenden relative URLs, damit der Projektpfad von GitHub Pa
 - `MELZER f-gas-navigator-standalone.html` – direkt öffnende Einzeldatei
 - `css/` – Haupt- und PWA-Styles
 - `js/app.js` – Oberfläche, Eingaben und Ergebnisdarstellung
-- `js/rules.js` – testbare Berechnungs- und Ausnahmeregeln, auch beim direkten Öffnen der HTML-Datei ladbar
+- `js/rules.js` – testbare Berechnungs- und Ausnahmeregeln (inkl. Anhang-IV-Regelermittlung), auch beim direkten Öffnen der HTML-Datei ladbar
+- `js/legal-data.js` – generiert aus `data/legal-sources.json` (nicht von Hand ändern)
 - `js/pwa.js` und `js/theme-init.js` – Installations-, Offline- und Theme-Verhalten
 - `data/` – Rechtsquellen und veröffentlichter Prüfstatus
-- `assets/logo.png.b64`, `icons/` – Marken- und Installationsgrafiken; GitHub Actions stellt die PNG-Datei vor der Pages-Veröffentlichung wieder her
+- `assets/logo.png`, `icons/` – Marken- und Installationsgrafiken
 - `tests/` – Node-Testmatrix ohne zusätzliche Pakete
+- `scripts/sync.mjs` – hält Version, Logikstand und generierte Dateien synchron
+- `scripts/build-standalone.mjs`, `scripts/build-site.mjs` – Einzeldatei bzw. Pages-Artefakt
 - `scripts/check-legal-updates.mjs` – EUR-Lex CELLAR-Abfrage und Aktualisierung des Prüfstatus
 - `.github/workflows/` – GitHub-Pages-Deployment und Rechtsmonitor
 

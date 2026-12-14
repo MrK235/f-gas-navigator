@@ -4,9 +4,14 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
+    "sync": "node scripts/sync.mjs",
+    "sync:check": "node scripts/sync.mjs --check",
     "build:standalone": "node scripts/build-standalone.mjs",
+    "build:site": "node scripts/build-site.mjs",
+    "format": "npx --yes prettier@3 --write .",
+    "format:check": "npx --yes prettier@3 --check .",
     "monitor:probe": "node scripts/probe-legal-updates.mjs",
     "monitor:legal": "node scripts/check-legal-updates.mjs"
-  }
+  },
+  "version": "1.2.0"
 }
-

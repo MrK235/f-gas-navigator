@@ -1,113 +1,580 @@
 <!doctype html>
 <html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MELZER F-Gase Navigator</title>
-<meta name="description" content="MELZER F-Gase Navigator – kompakter Entscheidungshelfer zur VO (EU) 2024/573 für Dichtheitsprüfung, Service und Neuanlagen.">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" href="icons/icon-192.png" type="image/png">
-<meta name="theme-color" id="pwa-theme-color" content="#273a69">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="F-Gase">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="application-name" content="MELZER F-Gase Navigator">
-<meta name="app-version" content="1.1.5">
-<script src="./js/theme-init.js"></script>
-<link rel="stylesheet" href="./css/styles.css">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MELZER F-Gase Navigator</title>
+    <meta
+      name="description"
+      content="MELZER F-Gase Navigator – kompakter Entscheidungshelfer zur VO (EU) 2024/573 für Dichtheitsprüfung, Service und Neuanlagen."
+    />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="icon" href="icons/icon-192.png" type="image/png" />
+    <meta name="theme-color" id="pwa-theme-color" content="#273a69" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="F-Gase" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="application-name" content="MELZER F-Gase Navigator" />
+    <meta name="app-version" content="1.2.0" />
+    <script src="./js/theme-init.js"></script>
+    <link rel="stylesheet" href="./css/styles.css" />
 
-<link rel="stylesheet" href="./css/pwa.css">
-</head>
-<body>
-<header><div class="header"><div class="brandlockup"><div class="logo-wrap"><img class="logo" src="./assets/logo.png" alt="Melzer Kälte Klima Lüftung"></div><div class="brandcopy"><div class="eyebrow">Melzer Kälte · Klima · Lüftung</div><h1>F-Gase Navigator</h1><div class="sub">Kompakte Vorprüfung für Dichtheitsprüfung, Service und Neuanlagen</div></div></div><div class="header-actions"><button class="pwa-install" id="pwa-install" type="button" title="Als App installieren" aria-label="F-Gase Navigator installieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span>Installieren</span></button><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Darstellung: Automatisch" title="Darstellung: Auto → Hell → Dunkel"><span class="theme-glyph" aria-hidden="true"><svg class="theme-auto" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><svg class="theme-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l-1.41 1.41M17.66 6.34l1.41-1.41"/></svg><svg class="theme-moon" viewBox="0 0 24 24"><path d="M20 15.4A8 8 0 0 1 8.6 4 8.1 8.1 0 1 0 20 15.4Z"/></svg></span><span id="theme-label">Auto</span></button><div class="version">VO (EU) 2024/573 · Logikstand 08.12.2026 · App <span id="app-version-label">1.1.5</span></div></div></div></header>
-<main>
-  <section class="hero">
-    <div class="hero-head"><div class="hero-copy"><h2>Schnell zur passenden F-Gase-Aussage</h2><p>Wenige Eingaben, klare Kernaussage und erweiterte Details nur bei Bedarf.</p></div><div class="main-actions" aria-label="Ausgabe"><button class="main-action" id="pdf-result" type="button" title="Aktuelles Ergebnis als PDF speichern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.5h7l4 4V21H7a2 2 0 0 1-2-2V4.5a2 2 0 0 1 2-2Z"/><path d="M14 2.5V7h4M8 12h7M8 16h7"/></svg><span>Als PDF speichern</span></button></div></div><div class="routes">
-      <button class="route" data-route="leak" aria-controls="ws-leak" aria-pressed="false"><span class="icon">Art. 5 / 6</span><strong>Häufigkeit Dichtheitsprüfung</strong><span>Füllmenge und Kältemittel → Prüfintervall und Leckage-Erkennung.</span></button>
-      <button class="route" data-route="service" aria-controls="ws-service" aria-pressed="false"><span class="icon">Art. 13</span><strong>Service</strong><span>Bestandsanlage → GWP-Grenzen, Frischware, reclaimed/recycled und Stichtage.</span></button>
-      <button class="route" data-route="new" aria-controls="ws-new" aria-pressed="false"><span class="icon">Anhang IV</span><strong>Neuanlage</strong><span>Anwendungsfall → zulässiger GWP-Bereich heute und in den relevanten Folgejahren.</span></button>
-    </div>
-  </section>
-
-  <section class="workspace" id="ws-leak">
-    <div class="panel">
-      <h2>Häufigkeit Dichtheitsprüfung</h2><p class="lead">Für stationäre Kälte-, Klima-/WP- und Chilleranlagen gelten dieselben Mengenschwellen.</p>
-      <div class="fields">
-        <div class="field"><label for="l-rf">Kältemittel</label><select id="l-rf"></select><div class="small" id="l-rf-info"></div></div>
-        <div class="row">
-          <div class="field"><label for="l-charge">Füllmenge</label><input id="l-charge" type="number" min="0" step="0.1" value="10"><div class="small">kg</div></div>
-          <div class="field"><span class="label">Leckage-Erkennungssystem</span><div class="seg" style="--n:2" role="radiogroup" aria-label="Leckage-Erkennungssystem"><input type="radio" name="l-det" id="ld-no" value="no" checked><label for="ld-no">Nein</label><input type="radio" name="l-det" id="ld-yes" value="yes"><label for="ld-yes">Ja</label></div></div>
+    <link rel="stylesheet" href="./css/pwa.css" />
+  </head>
+  <body>
+    <header>
+      <div class="header">
+        <div class="brandlockup">
+          <div class="logo-wrap">
+            <img class="logo" src="./assets/logo.png" width="176" height="66" alt="Melzer Kälte Klima Lüftung" />
+          </div>
+          <div class="brandcopy">
+            <h1>F-Gase Navigator</h1>
+            <div class="sub">Kompakte Vorprüfung für Dichtheitsprüfung, Service und Neuanlagen</div>
+          </div>
         </div>
-        <label class="check field"><input id="l-hermetic" type="checkbox"><span><b>Hermetisch geschlossen und entsprechend gekennzeichnet</b><span>Erhöht die Freigrenze.</span></span></label>
-        <div class="field hidden" id="l-custom"><label for="l-gwp">Benutzerdefinierter GWP</label><input id="l-gwp" type="number" min="0" step="0.01" value="100"><div class="small">Für Anhang-I-Gase/Gemische. Reine HFO/HCFO bitte als Anhang II auswählen.</div><select id="l-group" style="margin-top:8px"><option value="annex1">Anhang I / HFKW-haltig</option><option value="annex2">Anhang II Gruppe 1 / reines HFO-HCFO</option><option value="natural">Nicht fluoriert</option></select></div>
-        <details class="advanced"><summary>Erweiterte Angaben</summary><div class="advbody"><label class="check"><input id="l-residential" type="checkbox"><span><b>Hermetische Anlage in Wohngebäude</b><span>Bei weniger als 3 kg F-Gas gilt eine zusätzliche Ausnahme.</span></span></label></div></details>
+        <div class="header-actions">
+          <button
+            class="pwa-install"
+            id="pwa-install"
+            type="button"
+            title="Als App installieren"
+            aria-label="F-Gase Navigator installieren"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v12M7 10l5 5 5-5" />
+              <path d="M5 20h14" />
+            </svg>
+            <span>Installieren</span>
+          </button>
+          <button
+            class="theme-toggle"
+            id="theme-toggle"
+            type="button"
+            aria-label="Darstellung: Automatisch"
+            title="Darstellung: Auto → Hell → Dunkel"
+          >
+            <span class="theme-glyph" aria-hidden="true">
+              <svg class="theme-auto" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="13" rx="2" />
+                <path d="M8 21h8M12 17v4" />
+              </svg>
+              <svg class="theme-sun" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l-1.41 1.41M17.66 6.34l1.41-1.41"
+                />
+              </svg>
+              <svg class="theme-moon" viewBox="0 0 24 24">
+                <path d="M20 15.4A8 8 0 0 1 8.6 4 8.1 8.1 0 1 0 20 15.4Z" />
+              </svg>
+            </span>
+            <span id="theme-label">Auto</span>
+          </button>
+          <div class="version">
+            VO (EU) 2024/573 · Logikstand <span id="logic-date">08.12.2026</span> · App
+            <span id="app-version-label">1.2.0</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Nur im Ausdruck / PDF sichtbar: Kopf mit Eingaben -->
+    <section class="print-only" id="print-top" aria-hidden="true">
+      <div class="print-head">
+        <img class="print-logo" src="./assets/logo.png" width="176" height="66" alt="" />
+        <div>
+          <h2>F-Gase Navigator – Ergebnisprotokoll</h2>
+          <p id="print-meta"></p>
+        </div>
+      </div>
+      <h3>Eingaben</h3>
+      <table class="print-inputs" id="print-inputs"></table>
+      <h3>Ergebnis</h3>
+    </section>
+
+    <main>
+      <nav class="routes" aria-label="Prüfart">
+        <div class="route-list" role="tablist" aria-label="Prüfart wählen">
+          <button
+            class="route"
+            id="tab-leak"
+            role="tab"
+            type="button"
+            data-route="leak"
+            aria-controls="ws-leak"
+            aria-selected="false"
+          >
+            <span class="icon">Art. 5 / 6</span><strong>Dichtheitsprüfung</strong>
+          </button>
+          <button
+            class="route"
+            id="tab-service"
+            role="tab"
+            type="button"
+            data-route="service"
+            aria-controls="ws-service"
+            aria-selected="false"
+          >
+            <span class="icon">Art. 13</span><strong>Service</strong>
+          </button>
+          <button
+            class="route"
+            id="tab-new"
+            role="tab"
+            type="button"
+            data-route="new"
+            aria-controls="ws-new"
+            aria-selected="false"
+          >
+            <span class="icon">Anhang IV</span><strong>Neuanlage</strong>
+          </button>
+        </div>
+      </nav>
+
+      <section class="workspace" id="ws-leak" role="tabpanel" aria-labelledby="tab-leak" hidden>
+        <div class="panel">
+          <h2>Häufigkeit Dichtheitsprüfung</h2>
+          <p class="lead">
+            Füllmenge und Kältemittel → Prüfintervall und Leckage-Erkennung. Für stationäre Kälte-, Klima-/WP- und
+            Chilleranlagen gelten dieselben Mengenschwellen.
+          </p>
+          <div class="fields">
+            <div class="field">
+              <label class="flabel" for="l-rf">Kältemittel</label>
+              <select id="l-rf"></select>
+              <div class="small" id="l-rf-info"></div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label class="flabel" for="l-charge">Füllmenge in kg</label>
+                <input
+                  id="l-charge"
+                  type="number"
+                  min="0"
+                  step="any"
+                  inputmode="decimal"
+                  value="10"
+                  aria-describedby="l-charge-error"
+                />
+                <div class="field-error" id="l-charge-error" hidden></div>
+              </div>
+              <fieldset class="field">
+                <legend class="flabel">Leckage-Erkennungssystem</legend>
+                <div class="seg">
+                  <input type="radio" name="l-det" id="ld-no" value="no" checked />
+                  <label for="ld-no">Nein</label>
+                  <input type="radio" name="l-det" id="ld-yes" value="yes" />
+                  <label for="ld-yes">Ja</label>
+                </div>
+              </fieldset>
+            </div>
+            <label class="check field">
+              <input id="l-hermetic" type="checkbox" />
+              <span>
+                <b>Hermetisch geschlossen und entsprechend gekennzeichnet</b>
+                <span>Erhöht die Freigrenze.</span>
+              </span>
+            </label>
+            <div class="field hidden" id="l-custom">
+              <div class="row">
+                <div>
+                  <label class="flabel" for="l-gwp">Benutzerdefinierter GWP</label>
+                  <input
+                    id="l-gwp"
+                    type="number"
+                    min="0"
+                    step="any"
+                    inputmode="decimal"
+                    value="100"
+                    aria-describedby="l-gwp-error"
+                  />
+                  <div class="field-error" id="l-gwp-error" hidden></div>
+                </div>
+                <div>
+                  <label class="flabel" for="l-group">Gruppe des Kältemittels</label>
+                  <select id="l-group">
+                    <option value="annex1" selected>Anhang I / HFKW-haltig</option>
+                    <option value="annex2">Anhang II Gruppe 1 / reines HFO-HCFO</option>
+                    <option value="natural">Nicht fluoriert</option>
+                  </select>
+                </div>
+              </div>
+              <div class="small">Für Anhang-I-Gase/Gemische. Reine HFO/HCFO bitte als Anhang II auswählen.</div>
+            </div>
+            <details class="advanced">
+              <summary>Erweiterte Angaben</summary>
+              <div class="advbody">
+                <label class="check">
+                  <input id="l-residential" type="checkbox" aria-describedby="l-residential-hint" disabled />
+                  <span>
+                    <b>Hermetische Anlage in Wohngebäude</b>
+                    <span id="l-residential-hint"
+                      >Bei weniger als 3 kg F-Gas gilt eine zusätzliche Ausnahme. Wählbar, sobald „Hermetisch
+                      geschlossen“ angehakt ist.</span
+                    >
+                  </span>
+                </label>
+              </div>
+            </details>
+          </div>
+        </div>
+        <div class="panel result">
+          <div class="result-area" id="leak-result"></div>
+          <p class="stale-note" id="leak-stale" hidden>
+            Eingabe unvollständig oder ungültig – angezeigt wird das zuletzt gültige Ergebnis.
+          </p>
+          <div class="result-actions">
+            <button type="button" class="btn" data-action="pdf" title="Ergebnis mit Eingaben als PDF speichern">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 2.5h7l4 4V21H7a2 2 0 0 1-2-2V4.5a2 2 0 0 1 2-2Z" />
+                <path d="M14 2.5V7h4M8 12h7M8 16h7" />
+              </svg>
+              Ergebnis als PDF
+            </button>
+            <button type="button" class="btn" data-action="share" title="Link mit allen Eingaben kopieren">
+              Link kopieren
+            </button>
+            <button type="button" class="btn" data-action="reset" title="Alle Eingaben dieser Prüfung zurücksetzen">
+              Zurücksetzen
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace" id="ws-service" role="tabpanel" aria-labelledby="tab-service" hidden>
+        <div class="panel">
+          <h2>Service an Bestandsanlagen</h2>
+          <p class="lead">
+            Bestandsanlage → GWP-Grenzen, Frischware, reclaimed/recycled und Stichtage. Entscheidend sind Anwendung,
+            Jahr, GWP und Herkunft des nachgefüllten Kältemittels.
+          </p>
+          <div class="fields">
+            <div class="row">
+              <div class="field">
+                <label class="flabel" for="s-year">Jahr der Maßnahme</label>
+                <input
+                  id="s-year"
+                  type="number"
+                  min="2025"
+                  max="2045"
+                  step="1"
+                  inputmode="numeric"
+                  value="2026"
+                  aria-describedby="s-year-error"
+                />
+                <div class="field-error" id="s-year-error" hidden></div>
+              </div>
+              <div class="field">
+                <label class="flabel" for="s-app">Anwendung</label>
+                <select id="s-app">
+                  <option value="refrigeration">Stationäre Kälteanlage</option>
+                  <option value="chiller">Chiller / Kaltsolesatz</option>
+                  <option value="ac">Klima / Wärmepumpe</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label class="flabel" for="s-rf">Vorhandenes Kältemittel</label>
+              <select id="s-rf"></select>
+              <div class="small" id="s-rf-info"></div>
+            </div>
+            <div class="field">
+              <label class="flabel" for="s-source">Bei Nachfüllung</label>
+              <select id="s-source">
+                <option value="virgin">Frischware / virgin</option>
+                <option value="reclaimed">Aufgearbeitet / reclaimed</option>
+                <option value="recycled">Recycelt – zulässiger Nutzerkreis</option>
+                <option value="none">Kein Kältemittel wird nachgefüllt</option>
+              </select>
+            </div>
+            <div class="field hidden" id="s-custom">
+              <div class="row">
+                <div>
+                  <label class="flabel" for="s-gwp">Benutzerdefinierter GWP</label>
+                  <input
+                    id="s-gwp"
+                    type="number"
+                    min="0"
+                    step="any"
+                    inputmode="decimal"
+                    value="1000"
+                    aria-describedby="s-gwp-error"
+                  />
+                  <div class="field-error" id="s-gwp-error" hidden></div>
+                </div>
+                <div>
+                  <label class="flabel" for="s-group">Gruppe des Kältemittels</label>
+                  <select id="s-group">
+                    <option value="annex1" selected>Anhang I / HFKW-haltig</option>
+                    <option value="annex2">Anhang II Gruppe 1</option>
+                    <option value="natural">Nicht fluoriert</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <details class="advanced">
+              <summary>Sonderfälle</summary>
+              <div class="advbody">
+                <label class="check" id="s-below50-wrap">
+                  <input id="s-below50" type="checkbox" />
+                  <span>
+                    <b>Produktkühlung unter −50 °C</b>
+                    <span>Ausnahme bei bestimmten Serviceverboten für Kälteanlagen (nicht bei Klima/WP).</span>
+                  </span>
+                </label>
+                <label class="check" id="s-nuclear-wrap">
+                  <input id="s-nuclear" type="checkbox" />
+                  <span>
+                    <b>Kühlung eines Kernkraftwerks</b>
+                    <span>Sonderausnahme für die 750er-Servicegrenze ab 2032.</span>
+                  </span>
+                </label>
+              </div>
+            </details>
+          </div>
+        </div>
+        <div class="panel result">
+          <div class="result-area" id="service-result"></div>
+          <p class="stale-note" id="service-stale" hidden>
+            Eingabe unvollständig oder ungültig – angezeigt wird das zuletzt gültige Ergebnis.
+          </p>
+          <div class="result-actions">
+            <button type="button" class="btn" data-action="pdf" title="Ergebnis mit Eingaben als PDF speichern">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 2.5h7l4 4V21H7a2 2 0 0 1-2-2V4.5a2 2 0 0 1 2-2Z" />
+                <path d="M14 2.5V7h4M8 12h7M8 16h7" />
+              </svg>
+              Ergebnis als PDF
+            </button>
+            <button type="button" class="btn" data-action="share" title="Link mit allen Eingaben kopieren">
+              Link kopieren
+            </button>
+            <button type="button" class="btn" data-action="reset" title="Alle Eingaben dieser Prüfung zurücksetzen">
+              Zurücksetzen
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace" id="ws-new" role="tabpanel" aria-labelledby="tab-new" hidden>
+        <div class="panel">
+          <h2>Neuanlage / Inverkehrbringen</h2>
+          <p class="lead">
+            Anwendungsfall → zulässiger GWP-Bereich heute und in den Folgejahren. Die 40-kW-Grenze ist nur bei zentralen
+            Verbundanlagen für Einzelhandel/Food-Service relevant.
+          </p>
+          <div class="fields">
+            <div class="row">
+              <div class="field">
+                <label class="flabel" for="n-year">Geplantes Jahr</label>
+                <input
+                  id="n-year"
+                  type="number"
+                  min="2025"
+                  max="2045"
+                  step="1"
+                  inputmode="numeric"
+                  value="2026"
+                  aria-describedby="n-year-error"
+                />
+                <div class="field-error" id="n-year-error" hidden></div>
+              </div>
+              <div class="field">
+                <label class="flabel" for="n-system">Technik</label>
+                <select id="n-system">
+                  <option value="refrigeration">Kälteanlage</option>
+                  <option value="chiller">Chiller / Kaltsolesatz</option>
+                  <option value="ac">Klima / Wärmepumpe</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field" id="n-ref-type-wrap">
+              <label class="flabel" for="n-ref-type">Kälteanlage</label>
+              <select id="n-ref-type">
+                <option value="field">Ortsmontiert / sonstige stationäre Kälte</option>
+                <option value="self">In sich geschlossen / self-contained</option>
+                <option value="multipack">Zentraler Verbund Einzelhandel / Food-Service</option>
+              </select>
+            </div>
+
+            <div class="field hidden" id="n-ac-type-wrap">
+              <label class="flabel" for="n-ac-type">Klima / Wärmepumpe</label>
+              <select id="n-ac-type">
+                <option value="split">Split-System</option>
+                <option value="self">Monoblock / self-contained</option>
+              </select>
+            </div>
+
+            <div class="field hidden" id="n-power-wrap">
+              <label class="flabel" for="n-power">Nennleistung in kW</label>
+              <input
+                id="n-power"
+                type="number"
+                min="0"
+                step="any"
+                inputmode="decimal"
+                value="30"
+                aria-describedby="n-power-error"
+              />
+              <div class="field-error" id="n-power-error" hidden></div>
+            </div>
+
+            <div class="field hidden" id="n-split-kind-wrap">
+              <label class="flabel" for="n-split-kind">Split-System bis 12 kW</label>
+              <select id="n-split-kind">
+                <option value="airwater">Luft / Wasser</option>
+                <option value="airair">Luft / Luft</option>
+                <option value="other">Andere Split-Anwendung</option>
+              </select>
+            </div>
+
+            <fieldset class="field hidden" id="n-cascade-wrap">
+              <legend class="flabel">Kaskadenanlage</legend>
+              <div class="seg">
+                <input type="radio" name="n-cascade" id="nc-no" value="no" checked />
+                <label for="nc-no">Nein</label>
+                <input type="radio" name="n-cascade" id="nc-yes" value="yes" />
+                <label for="nc-yes">Primärkreis</label>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <label class="flabel" for="n-rf">Kältemittel prüfen <span class="optional">(optional)</span></label>
+              <select id="n-rf"></select>
+              <div class="small" id="n-rf-info"></div>
+            </div>
+            <div class="field hidden" id="n-custom">
+              <div class="row">
+                <div>
+                  <label class="flabel" for="n-gwp">Benutzerdefinierter GWP</label>
+                  <input
+                    id="n-gwp"
+                    type="number"
+                    min="0"
+                    step="any"
+                    inputmode="decimal"
+                    value="100"
+                    aria-describedby="n-gwp-error"
+                  />
+                  <div class="field-error" id="n-gwp-error" hidden></div>
+                </div>
+                <div>
+                  <label class="flabel" for="n-group">Gruppe des Kältemittels</label>
+                  <select id="n-group">
+                    <option value="annex1" selected>Anhang I / HFKW-haltig</option>
+                    <option value="annex2">Anhang II Gruppe 1</option>
+                    <option value="natural">Nicht fluoriert</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <details class="advanced">
+              <summary>Erweiterte Angaben / Ausnahmen</summary>
+              <div class="advbody">
+                <label class="check">
+                  <input id="n-safety" type="checkbox" />
+                  <span>
+                    <b>Sicherheitsanforderungen am Standort verhindern die reguläre Alternative</b>
+                    <span>Nur anwenden, wenn technisch/normativ belastbar nachweisbar.</span>
+                  </span>
+                </label>
+                <label class="check" id="n-below50-wrap">
+                  <input id="n-below50" type="checkbox" />
+                  <span>
+                    <b>Produktkühlung unter −50 °C</b>
+                    <span>Relevant für bestimmte 2.500er-Verbote.</span>
+                  </span>
+                </label>
+                <label class="check hidden" id="n-monosplit-wrap">
+                  <input id="n-monosplit" type="checkbox" />
+                  <span>
+                    <b>Mono-Split mit &lt;3 kg Anhang-I-F-Gas</b>
+                    <span>Seit 2025 zusätzlich GWP &lt;750.</span>
+                  </span>
+                </label>
+                <label class="check hidden" id="n-card-wrap">
+                  <input id="n-card" type="checkbox" />
+                  <span>
+                    <b>Druckluft-Kältetrockner (CARD)</b>
+                    <span>Befristete Ausnahme 2027–2030; Kennzeichnung nach Artikel 12 erforderlich.</span>
+                  </span>
+                </label>
+                <label class="check hidden" id="n-semiconductor-wrap">
+                  <input id="n-semiconductor" type="checkbox" />
+                  <span>
+                    <b>Chiller für Halbleiterfertigung</b>
+                    <span
+                      >Befristete Ausnahme 2027–2029; bei über 12 kW zusätzlich Kühlung unter −50 °C und Kennzeichnung
+                      erforderlich.</span
+                    >
+                  </span>
+                </label>
+              </div>
+            </details>
+          </div>
+        </div>
+        <div class="panel result">
+          <div class="result-area" id="new-result"></div>
+          <p class="stale-note" id="new-stale" hidden>
+            Eingabe unvollständig oder ungültig – angezeigt wird das zuletzt gültige Ergebnis.
+          </p>
+          <div class="result-actions">
+            <button type="button" class="btn" data-action="pdf" title="Ergebnis mit Eingaben als PDF speichern">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 2.5h7l4 4V21H7a2 2 0 0 1-2-2V4.5a2 2 0 0 1 2-2Z" />
+                <path d="M14 2.5V7h4M8 12h7M8 16h7" />
+              </svg>
+              Ergebnis als PDF
+            </button>
+            <button type="button" class="btn" data-action="share" title="Link mit allen Eingaben kopieren">
+              Link kopieren
+            </button>
+            <button type="button" class="btn" data-action="reset" title="Alle Eingaben dieser Prüfung zurücksetzen">
+              Zurücksetzen
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <p class="status-legend">
+        <b>Begriffe:</b> <span class="lg-ok">zulässig</span> · <span class="lg-warn">bedingt zulässig</span> (Bedingung,
+        Ausnahme oder spätere Verschärfung) · <span class="lg-bad">nicht zulässig</span> ·
+        <span class="lg-warn">gesondert prüfen</span> (Regel nicht eindeutig anwendbar).
+      </p>
+    </main>
+
+    <section class="print-only" id="print-bottom" aria-hidden="true">
+      <p class="print-disclaimer">
+        <b>Technische Vorprüfung.</b> Das Ergebnis ersetzt keine projektbezogene Prüfung der geltenden Vorschriften,
+        Sicherheitsnormen oder Herstellerfreigaben. Rechtsgrundlage: Verordnung (EU) 2024/573; maßgeblich ist der
+        aktuelle konsolidierte Wortlaut.
+      </p>
+    </section>
+
+    <button class="result-bar" id="result-bar" type="button" hidden aria-label="Zum Ergebnis springen">
+      <span class="status" id="result-bar-status"></span>
+      <span class="result-bar-title" id="result-bar-title"></span>
+      <span class="result-bar-go" aria-hidden="true">↓</span>
+    </button>
+
+    <div class="sr-only" id="live-status" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="pwa-bar" id="pwa-bar" role="status" aria-live="polite">
+      <div class="pwa-bar-copy"><b id="pwa-bar-title">MELZER F-Gase Navigator</b><span id="pwa-bar-text"></span></div>
+      <div class="pwa-bar-actions">
+        <button id="pwa-bar-later" type="button">Später</button>
+        <button id="pwa-bar-primary" class="primary" type="button">OK</button>
       </div>
     </div>
-    <div class="panel result"><div id="leak-result"></div></div>
-  </section>
+    <script defer src="./js/rules.js"></script>
+    <script defer src="./js/legal-data.js"></script>
+    <script defer src="./js/app.js"></script>
 
-  <section class="workspace" id="ws-service">
-    <div class="panel">
-      <h2>Service an Bestandsanlagen</h2><p class="lead">Entscheidend sind Anwendung, Jahr, GWP und Herkunft des nachgefüllten Kältemittels.</p>
-      <div class="fields">
-        <div class="row">
-          <div class="field"><label for="s-year">Jahr der Maßnahme</label><input id="s-year" type="number" min="2025" max="2045" step="1" value="2026"></div>
-          <div class="field"><label for="s-app">Anwendung</label><select id="s-app"><option value="refrigeration">Stationäre Kälteanlage</option><option value="chiller">Chiller / Kaltsolesatz</option><option value="ac">Klima / Wärmepumpe</option></select></div>
-        </div>
-        <div class="field"><label for="s-rf">Vorhandenes Kältemittel</label><select id="s-rf"></select><div class="small" id="s-rf-info"></div></div>
-        <div class="field"><label for="s-source">Bei Nachfüllung</label><select id="s-source"><option value="virgin">Frischware / virgin</option><option value="reclaimed">Aufgearbeitet / reclaimed</option><option value="recycled">Recycelt – zulässiger Nutzerkreis</option><option value="none">Kein Kältemittel wird nachgefüllt</option></select></div>
-        <div class="field hidden" id="s-custom"><label for="s-gwp">Benutzerdefinierter GWP</label><input id="s-gwp" type="number" min="0" step="0.01" value="1000"><select id="s-group" style="margin-top:8px"><option value="annex1">Anhang I / HFKW-haltig</option><option value="annex2">Anhang II Gruppe 1</option><option value="natural">Nicht fluoriert</option></select></div>
-        <details class="advanced"><summary>Sonderfälle</summary><div class="advbody"><label class="check"><input id="s-below50" type="checkbox"><span><b>Produktkühlung unter −50 °C</b><span>Ausnahme bei bestimmten Serviceverboten für Kälteanlagen.</span></span></label><label class="check" id="s-nuclear-wrap"><input id="s-nuclear" type="checkbox"><span><b>Kühlung eines Kernkraftwerks</b><span>Sonderausnahme für die 750er-Servicegrenze ab 2032.</span></span></label></div></details>
-      </div>
-    </div>
-    <div class="panel result"><div id="service-result"></div></div>
-  </section>
-
-  <section class="workspace" id="ws-new">
-    <div class="panel">
-      <h2>Neuanlage / Inverkehrbringen</h2><p class="lead">Der Anwendungsfall bestimmt die GWP-Stufe. Die 40-kW-Grenze ist nur bei zentralen Verbundanlagen für Einzelhandel/Food-Service relevant.</p>
-      <div class="fields">
-        <div class="row">
-          <div class="field"><label for="n-year">Geplantes Jahr</label><input id="n-year" type="number" min="2025" max="2045" step="1" value="2026"></div>
-          <div class="field"><label for="n-system">Technik</label><select id="n-system"><option value="refrigeration">Kälteanlage</option><option value="chiller">Chiller / Kaltsolesatz</option><option value="ac">Klima / Wärmepumpe</option></select></div>
-        </div>
-
-        <div class="field" id="n-ref-type-wrap"><label for="n-ref-type">Kälteanlage</label><select id="n-ref-type"><option value="field">Ortsmontiert / sonstige stationäre Kälte</option><option value="self">In sich geschlossen / self-contained</option><option value="multipack">Zentraler Verbund Einzelhandel / Food-Service</option></select></div>
-
-        <div class="field hidden" id="n-ac-type-wrap"><label for="n-ac-type">Klima / Wärmepumpe</label><select id="n-ac-type"><option value="split">Split-System</option><option value="self">Monoblock / self-contained</option></select></div>
-
-        <div class="field hidden" id="n-power-wrap"><label for="n-power">Nennleistung</label><input id="n-power" type="number" min="0" step="0.1" value="30"><div class="small">kW</div></div>
-
-        <div class="field hidden" id="n-split-kind-wrap"><label for="n-split-kind">Split-System bis 12 kW</label><select id="n-split-kind"><option value="airwater">Luft / Wasser</option><option value="airair">Luft / Luft</option><option value="other">Andere Split-Anwendung</option></select></div>
-
-        <div class="field hidden" id="n-cascade-wrap"><span class="label">Kaskadenanlage</span><div class="seg" style="--n:2" role="radiogroup" aria-label="Kaskadenanlage"><input type="radio" name="n-cascade" id="nc-no" value="no" checked><label for="nc-no">Nein</label><input type="radio" name="n-cascade" id="nc-yes" value="yes"><label for="nc-yes">Primärkreis</label></div></div>
-
-        <div class="field"><label for="n-rf">Kältemittel prüfen <span style="font-weight:400;color:var(--muted)">(optional)</span></label><select id="n-rf"></select><div class="small" id="n-rf-info"></div></div>
-        <div class="field hidden" id="n-custom"><label for="n-gwp">Benutzerdefinierter GWP</label><input id="n-gwp" type="number" min="0" step="0.01" value="100"><select id="n-group" style="margin-top:8px"><option value="annex1">Anhang I / HFKW-haltig</option><option value="annex2">Anhang II Gruppe 1</option><option value="natural">Nicht fluoriert</option></select></div>
-
-        <details class="advanced"><summary>Erweiterte Angaben / Ausnahmen</summary><div class="advbody">
-          <label class="check"><input id="n-safety" type="checkbox"><span><b>Sicherheitsanforderungen am Standort verhindern die reguläre Alternative</b><span>Nur anwenden, wenn technisch/normativ belastbar nachweisbar.</span></span></label>
-          <label class="check" id="n-below50-wrap"><input id="n-below50" type="checkbox"><span><b>Produktkühlung unter −50 °C</b><span>Relevant für bestimmte 2.500er-Verbote.</span></span></label>
-          <label class="check hidden" id="n-monosplit-wrap"><input id="n-monosplit" type="checkbox"><span><b>Mono-Split mit &lt;3 kg Anhang-I-F-Gas</b><span>Seit 2025 zusätzlich GWP &lt;750.</span></span></label>
-          <label class="check hidden" id="n-card-wrap"><input id="n-card" type="checkbox"><span><b>Druckluft-Kältetrockner (CARD)</b><span>Befristete Ausnahme 2027–2030; Kennzeichnung nach Artikel 12 erforderlich.</span></span></label>
-          <label class="check hidden" id="n-semiconductor-wrap"><input id="n-semiconductor" type="checkbox"><span><b>Chiller für Halbleiterfertigung</b><span>Befristete Ausnahme 2027–2029; bei über 12 kW zusätzlich Kühlung unter −50 °C und Kennzeichnung erforderlich.</span></span></label>
-        </div></details>
-      </div>
-    </div>
-    <div class="panel result"><div id="new-result"></div></div>
-  </section>
-</main>
-
-<div class="toast" id="toast"></div>
-<div class="pwa-bar" id="pwa-bar" role="status" aria-live="polite">
-  <div class="pwa-bar-copy"><b id="pwa-bar-title">MELZER F-Gase Navigator</b><span id="pwa-bar-text"></span></div>
-  <div class="pwa-bar-actions"><button id="pwa-bar-later" type="button">Später</button><button id="pwa-bar-primary" class="primary" type="button">OK</button></div>
-</div>
-<script defer src="./js/rules.js"></script>
-<script defer src="./js/app.js"></script>
-
-<script defer src="./js/pwa.js"></script>
-</body>
+    <script defer src="./js/pwa.js"></script>
+  </body>
 </html>
