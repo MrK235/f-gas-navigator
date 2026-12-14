@@ -5,10 +5,11 @@ on:
     - cron: '17 6 * * 1'
   workflow_dispatch:
 
+# Der Monitor verarbeitet externe Daten und schreibt nur data/legal-monitor.json zurück.
+# Er hat bewusst keine Pages-/OIDC-Rechte: Die Datei wird nicht ausgeliefert (siehe scripts/build-site.mjs),
+# ein Deployment wäre daher wirkungslos. Veröffentlicht wird ausschließlich über pages.yml.
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: legal-monitor
@@ -28,7 +29,7 @@ jobs:
         run: npm test
       - name: Query EUR-Lex CELLAR
         run: node scripts/check-legal-updates.mjs
-      - name: Publish latest monitor status
+      - name: Commit monitor status
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -37,18 +38,3 @@ jobs:
             git commit -m "chore: update EUR-Lex monitor status"
             git push
           fi
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - name: Restore logo asset
-        run: base64 --decode assets/logo.png.b64 > assets/logo.png
-      - name: Build standalone HTML
-        run: npm run build:standalone
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-      - name: Deploy updated monitor status
-        uses: actions/deploy-pages@v4
-

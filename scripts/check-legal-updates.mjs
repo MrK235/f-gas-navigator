@@ -26,7 +26,9 @@ SELECT DISTINCT ?actId ?date ?title WHERE {
 
 export function collectPendingActs(bindings, monitor) {
   const reviewed = new Set(monitor.reviewedDocuments ?? []);
-  const existing = new Map((monitor.pendingReview ?? []).filter(item => !reviewed.has(item.celex)).map(item => [item.celex, item]));
+  const existing = new Map(
+    (monitor.pendingReview ?? []).filter(item => !reviewed.has(item.celex)).map(item => [item.celex, item])
+  );
   for (const row of bindings) {
     const rawId = row.actId?.value ?? '';
     const celex = rawId.match(/\d{5}[A-Z]\d{4}(?:R\(\d{2}\))?/)?.[0] ?? '';
@@ -39,7 +41,9 @@ export function collectPendingActs(bindings, monitor) {
       url: `https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:${encodeURIComponent(celex)}`
     });
   }
-  return [...existing.values()].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || a.celex.localeCompare(b.celex));
+  return [...existing.values()].sort(
+    (a, b) => (b.date ?? '').localeCompare(a.date ?? '') || a.celex.localeCompare(b.celex)
+  );
 }
 
 export async function fetchCellarRows(trackedDocuments) {
@@ -56,8 +60,10 @@ export async function fetchCellarRows(trackedDocuments) {
   if (!response.ok) throw new Error(`CELLAR-Abfrage fehlgeschlagen: HTTP ${response.status}`);
   const json = await response.json();
   if (!Array.isArray(json?.results?.bindings)) throw new Error('CELLAR lieferte kein SPARQL-JSON mit Ergebnissen.');
-  if (json.results.bindings.length === 0) throw new Error('CELLAR lieferte keine verknüpften Rechtsakte; Abfrage und Metadaten müssen geprüft werden.');
-  if (json.results.bindings.length >= 500) throw new Error('CELLAR-Ergebnis erreicht das Limit 500; die Abfrage könnte Fundstellen abschneiden.');
+  if (json.results.bindings.length === 0)
+    throw new Error('CELLAR lieferte keine verknüpften Rechtsakte; Abfrage und Metadaten müssen geprüft werden.');
+  if (json.results.bindings.length >= 500)
+    throw new Error('CELLAR-Ergebnis erreicht das Limit 500; die Abfrage könnte Fundstellen abschneiden.');
   return json.results.bindings;
 }
 
@@ -72,7 +78,13 @@ export async function runMonitor({ now = new Date() } = {}) {
   console.log(`EUR-Lex geprüft: ${bindings.length} Fundstellen, ${monitor.pendingReview.length} zur Prüfung.`);
 }
 
-if (typeof process !== 'undefined' && process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  runMonitor().catch(error => { console.error(error); process.exitCode = 1; });
+if (
+  typeof process !== 'undefined' &&
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  runMonitor().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
 }
-
