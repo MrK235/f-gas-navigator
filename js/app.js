@@ -1,4 +1,5 @@
 const { assessNewRF, assessServiceRF, getLeakInspectionPlan, isCardExceptionEligible, isSemiconductorExceptionEligible } = globalThis.FGasRules;
+if('scrollRestoration' in history)history.scrollRestoration='manual';
 const RF=[
 {id:'open',name:'Nur Grenzwert anzeigen',gwp:null,group:'unknown'},
 {id:'R744',name:'R744 (CO₂)',gwp:1,group:'natural'},
@@ -73,8 +74,7 @@ function showCustom(prefix){$(prefix+'-custom')?.classList.toggle('hidden',val(p
 
 // Routing
 const ROUTES=new Set(['leak','service','new']);
-function route(name){const activeName=ROUTES.has(name)?name:'service';document.querySelectorAll('.route').forEach(b=>{const active=b.dataset.route===activeName;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});document.querySelectorAll('.workspace').forEach(w=>w.classList.toggle('active',w.id==='ws-'+activeName));try{localStorage.setItem('fg-route',activeName)}catch(e){}const workspace=$('ws-'+activeName);setTimeout(()=>workspace?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}),20)}
-function savedRoute(){try{return localStorage.getItem('fg-route')||'service'}catch(e){return 'service'}}
+function route(name,scroll=true){const activeName=ROUTES.has(name)?name:'service';document.querySelectorAll('.route').forEach(b=>{const active=b.dataset.route===activeName;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});document.querySelectorAll('.workspace').forEach(w=>w.classList.toggle('active',w.id==='ws-'+activeName));if(scroll){const workspace=$('ws-'+activeName);setTimeout(()=>workspace?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}),20)}}
 document.querySelectorAll('.route').forEach(b=>b.addEventListener('click',()=>route(b.dataset.route)));
 
 // Optional MELZER tools
@@ -181,11 +181,22 @@ function calcNew(){showCustom('n');updateNewFields();const y=inputYear('n-year')
  $('new-result').innerHTML=resultShell(status,cls,title,explain,facts+checkNewRF(rule,r)+exceptionNote+timeline+refrigerants,sources(detail,newRefs));
 }
 
+function resetSessionState(){
+ try{localStorage.removeItem('fg-route')}catch(e){}
+ document.querySelectorAll('input,select,textarea').forEach(el=>{
+  if(el instanceof HTMLInputElement){if(el.type==='checkbox'||el.type==='radio')el.checked=el.defaultChecked;else el.value=el.defaultValue}
+  else if(el instanceof HTMLSelectElement){const selected=[...el.options].findIndex(option=>option.defaultSelected);el.selectedIndex=selected<0?0:selected}
+  else el.value=el.defaultValue;
+ });
+ $('l-rf').value='R449A';$('s-rf').value='R449A';$('n-rf').value='open';
+ document.querySelectorAll('details').forEach(details=>details.open=false);
+}
+
 // Events
 ['l-rf','l-charge','l-hermetic','l-residential','l-gwp','l-group'].forEach(id=>$(id)?.addEventListener('input',calcLeak));document.querySelectorAll('input[name="l-det"]').forEach(x=>x.addEventListener('change',calcLeak));
 ['s-year','s-app','s-rf','s-source','s-gwp','s-group','s-below50','s-nuclear'].forEach(id=>$(id)?.addEventListener('input',calcService));
 ['n-year','n-system','n-ref-type','n-ac-type','n-power','n-split-kind','n-rf','n-gwp','n-group','n-safety','n-below50','n-monosplit','n-card','n-semiconductor'].forEach(id=>$(id)?.addEventListener('input',calcNew));document.querySelectorAll('input[name="n-cascade"]').forEach(x=>x.addEventListener('change',calcNew));
-calcLeak();calcService();calcNew();route(savedRoute());
+resetSessionState();calcLeak();calcService();calcNew();route('service',false);window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
 
 let monitorLoading=false;
 async function loadLegalMonitor(manual=false){
@@ -208,4 +219,3 @@ async function loadLegalMonitor(manual=false){
  finally{monitorLoading=false;panel.removeAttribute('aria-busy')}
 }
 loadLegalMonitor();
-
