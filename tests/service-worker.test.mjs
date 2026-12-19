@@ -92,3 +92,49 @@ test('service worker falls back to the cached shell when offline', async () => {
   const response = await ctx.navigate('/app/');
   assert.equal(response.body, '<html>app</html>');
 });
+
+test('release cache includes updated legal assets and activation removes only outdated F-Gas caches', async () => {
+  const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  const current = `melzer-f-gas-navigator-v${pkg.version}`;
+  const previous = 'melzer-f-gas-navigator-v1.2.0';
+  const unrelated = 'other-app';
+  const source = await readFile(new URL('../service-worker.js', import.meta.url), 'utf8');
+  const handlers = {};
+  const cached = new Map([
+    [previous, []],
+    [unrelated, []]
+  ]);
+  let claimed = false;
+  const caches = {
+    open: async key => ({
+      addAll: async paths => {
+        cached.set(key, [...paths]);
+      }
+    }),
+    keys: async () => [...cached.keys()],
+    delete: async key => cached.delete(key)
+  };
+  const self = {
+    addEventListener: (name, fn) => {
+      handlers[name] = fn;
+    },
+    clients: {
+      claim: async () => {
+        claimed = true;
+      }
+    }
+  };
+  vm.runInNewContext(source, { self, caches, Promise, URL });
+  const dispatch = async type => {
+    let promise;
+    handlers[type]({ waitUntil: p => (promise = p) });
+    await promise;
+  };
+  await dispatch('install');
+  for (const asset of ['./index.html', './js/rules.js', './js/legal-data.js', './js/app.js']) {
+    assert.ok(cached.get(current).includes(asset), asset);
+  }
+  await dispatch('activate');
+  assert.equal(claimed, true);
+  assert.deepEqual([...cached.keys()].sort(), [current, unrelated].sort());
+});

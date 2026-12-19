@@ -77,7 +77,8 @@ test('every legal link of the app comes from the register', async () => {
     'annexIVRefrigeration',
     'annexIVChiller',
     'annexIVAcSelf',
-    'annexIVAcSplit'
+    'annexIVAcSplit',
+    'exportArt22'
   ]) {
     assert.ok(register.references[key].page > 0, key);
   }
@@ -104,4 +105,22 @@ test('CSS: selects have a chevron, minimum font size is 12px, checkbox rule is s
   const sizes = [...css.matchAll(/font-size:\s*([\d.]+)px/g)].map(m => Number(m[1]));
   assert.ok(Math.min(...sizes) >= 12, `kleinste Schrift: ${Math.min(...sizes)}px`);
   assert.match(css, /input:not\(\[type='checkbox'\]\):not\(\[type='radio'\]\)/);
+});
+
+test('2026/2702 is a Split legal reference, not a calculator exception', async () => {
+  const { default: register } = await import('../data/legal-sources.json', { with: { type: 'json' } });
+  const decision = register.references.exportHeatPumps20262702;
+  assert.equal(decision.celex, '32026D2702');
+  assert.equal(decision.scope, 'exportOnly');
+  assert.match(decision.href, /32026D2702/);
+  assert.match(decision.note, /ASM Commercial Broker LLC und Sernico GmbH/);
+  assert.match(decision.note, /Ab 10\.06\.2027/);
+  assert.match(decision.note, /Keine allgemeine Ausnahme vom Inverkehrbringungsverbot/);
+  assert.ok(!register.exceptions.some(item => item.celex === decision.celex));
+  const app = await read('js/app.js');
+  assert.match(app, /legalRef\('annexIVAcSplit'\), legalRef\('exportArt22'\), legalRef\('exportHeatPumps20262702'\)/);
+  assert.match(app, /isSplit[\s\S]*LEGAL\.references\.exportHeatPumps20262702\.note/);
+  assert.doesNotMatch(app, /exceptionRef\('exportHeatPumps20262702'/);
+  const html = await read('index.html');
+  assert.match(html, /für Nr\. 9a gibt es keine Sicherheitsausnahme/);
 });

@@ -7,7 +7,7 @@
     "pdfPages": 67,
     "consolidatedUrl": "https://eur-lex.europa.eu/legal-content/DE/ALL/?uri=CELEX%3A02024R0573-20240220",
     "commissionUrl": "https://climate.ec.europa.eu/areas-action/fluorinated-greenhouse-gases_en",
-    "reviewedAt": "2026-12-08"
+    "reviewedAt": "2026-12-19"
   },
   "references": {
     "leakArt5": { "label": "Art. 5 – Dichtheitskontrollen", "page": 17 },
@@ -18,6 +18,18 @@
     "annexIVChiller": { "label": "Anhang IV Nr. 7 – Chiller", "page": 55 },
     "annexIVAcSelf": { "label": "Anhang IV Nr. 8 – Self-contained Klima/WP", "page": 55 },
     "annexIVAcSplit": { "label": "Anhang IV Nr. 9 – Split Klima/WP", "page": 56 },
+    "exportArt22": { "label": "Art. 22 – Ein- und Ausfuhr", "page": 38 },
+    "exportHeatPumps20262702": {
+      "label": "Durchführungsbeschluss (EU) 2026/2702 – Ausfuhr",
+      "celex": "32026D2702",
+      "href": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32026D2702",
+      "officialTextUrl": "https://publications.europa.eu/resource/cellar/6e46b302-f503-11f1-a9c0-01aa75ed71a1.0006.01/DOC_1",
+      "authenticLanguage": "fr",
+      "reviewedAt": "2026-12-19",
+      "scope": "exportOnly",
+      "meta": "Art. 22 Abs. 4 · nur bestimmte Lagerbestände · 11.12.2026–09.06.2027",
+      "note": "Nur ASM Commercial Broker LLC und Sernico GmbH dürfen den im Anhang des Beschlusses bezeichneten Lagerbestand an R410A-Wärmepumpen unter den dort genannten Bedingungen ausführen, sofern das Recht des Bestimmungslands dies zulässt. Ab 10.06.2027 dürfen diese Geräte weder ausgeführt noch in der EU in Verkehr gebracht werden. Keine allgemeine Ausnahme vom Inverkehrbringungsverbot; die GWP-Grenzen nach Anhang IV bleiben unverändert."
+    },
     "corrigendumChiller": {
       "label": "Berichtigung 24.03.2025 – Nr. 13",
       "href": "https://eur-lex.europa.eu/eli/reg/2024/573/corrigendum/2025-03-24/oj/deu/pdf",

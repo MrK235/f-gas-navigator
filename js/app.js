@@ -538,7 +538,7 @@
     let title = rule.tag;
     let cls = rule.noFgas ? 'warn' : rule.limit !== null ? 'info' : 'ok';
     let status = `Ziel für ${rule.year}`;
-    if (rule.safety) {
+    if (rule.safety && !(rule.monoSplitRestriction && rule.onlyAnnex1)) {
       title = rule.fallback
         ? `Regel: ${rule.tag} · Sicherheit ggf. <${rule.fallback}`
         : `Regel: ${rule.tag} · Sicherheitsausnahme prüfen`;
@@ -596,9 +596,15 @@
       note: 'Grün = zulässig. Gelb = bedingt zulässig, z. B. wegen späterer Verschärfung oder Sonderregel. Rot = im gewählten Jahr nicht zulässig.'
     });
 
+    const isSplit = sys === 'ac' && val('n-ac-type') === 'split';
     const detail = h`<p><b>40 kW:</b> Nur relevant für mehrteilige zentralisierte Kälteanlagen für „commercial use“ (Einzelhandel/Food-Service). Bei ≥40 kW gilt für Anhang-I-F-Gase seit 2022 GWP &lt;150; im Kaskaden-Primärkreis &lt;1.500.</p>
       <p><b>Chiller:</b> Eigene 12-kW-Grenze: ab 2027 ≤12 kW &lt;150, &gt;12 kW &lt;750; ab 2032 ≤12 kW grundsätzlich ohne F-Gas.</p>
-      <p><b>Klima/WP:</b> Self-contained und Split haben getrennte Zeitpläne; bei Split sind 12 kW sowie Luft/Wasser vs. Luft/Luft relevant.</p>`;
+      <p><b>Klima/WP:</b> Self-contained und Split haben getrennte Zeitpläne; bei Split sind 12 kW sowie Luft/Wasser vs. Luft/Luft relevant.</p>
+      ${
+        isSplit
+          ? h`<p><b>Ausfuhrgenehmigung (EU) 2026/2702:</b> ${LEGAL.references.exportHeatPumps20262702.note}</p>`
+          : ''
+      }`;
     const refs =
       sys === 'refrigeration'
         ? [legalRef('annexIVRefrigeration')]
@@ -611,7 +617,7 @@
             ]
           : val('n-ac-type') === 'self'
             ? [legalRef('annexIVAcSelf'), exceptionRef('card', 'Nur self-contained CARDs')]
-            : [legalRef('annexIVAcSplit')];
+            : [legalRef('annexIVAcSplit'), legalRef('exportArt22'), legalRef('exportHeatPumps20262702')];
 
     return {
       view: {
