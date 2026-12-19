@@ -109,6 +109,14 @@
         reason:
           r.name + ' ist kein fluoriertes Treibhausgas und liegt damit außerhalb der hier geprüften F-Gas-GWP-Grenze.'
       };
+    // Nr. 9a gilt eigenständig; die Sicherheitsausnahmen der Nr. 9b–f heben sie nicht auf.
+    if (rule.monoSplitRestriction && r.group === 'annex1' && r.gwp >= 750)
+      return {
+        cls: 'bad',
+        label: 'nicht zulässig',
+        reason:
+          'Anhang IV Nr. 9a: Bei Mono-Split mit weniger als 3 kg Anhang-I-F-Gas ist GWP ≥750 verboten. Diese Regel enthält keine Sicherheitsausnahme.'
+      };
     if (rule.cardException && r.gwp >= 150)
       return {
         cls: 'warn',
@@ -142,7 +150,7 @@
             ? `${r.name} mit GWP ${fmt(r.gwp)} liegt unter der maßgeblichen Grenze ${fmt(rule.limit)}.`
             : `Für ${r.name} greift in der ausgewerteten Anlagenkategorie im gewählten Jahr keine strengere GWP-Obergrenze.`
       };
-    if (rule.safety) {
+    if (rule.safety && !(rule.monoSplitRestriction && rule.onlyAnnex1)) {
       if (rule.fallback) {
         if (r.gwp < rule.fallback)
           return {
@@ -230,7 +238,8 @@
       note: '',
       exception: false,
       onlyAnnex1: false,
-      hfcOnly: false
+      hfcOnly: false,
+      monoSplitRestriction: false
     };
     if (system === 'refrigeration') {
       if (refType === 'self') {
@@ -362,9 +371,11 @@
             rule.tag = 'GWP <750';
           }
         }
-        if (monoSplit && y >= 2025 && !rule.noFgas) {
+        rule.monoSplitRestriction = !!monoSplit && y >= 2025;
+        if (rule.monoSplitRestriction) {
           rule.timeline.unshift(step('2025', 'Mono-Split <3 kg Anhang I: GWP <750', { limit: 750 }));
-          if (rule.limit === null || rule.limit > 750) {
+          rule.note = 'Anhang IV Nr. 9a gilt ohne Sicherheitsausnahme unabhängig von den späteren Split-Stufen.';
+          if (!rule.noFgas && (rule.limit === null || rule.limit > 750)) {
             rule.limit = 750;
             rule.onlyAnnex1 = true;
             rule.tag = 'Mono-Split: GWP <750';

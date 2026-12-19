@@ -260,3 +260,90 @@ test('status vocabulary is limited to four terms', () => {
         for (const g of gases) assert.ok(allowed.has(assessNewRF(r, g).label), `${year}/${system}/${g.id}`);
       }
 });
+
+/* ---------- Rechtsprüfung 2026/2702: Ausfuhrgenehmigung ändert Anhang IV Nr. 9a nicht ---------- */
+
+const monoRule = (over = {}) =>
+  getNewEquipmentRule({
+    year: 2026,
+    system: 'ac',
+    acType: 'split',
+    power: 5,
+    splitKind: 'airair',
+    monoSplit: true,
+    ...over
+  });
+const r410a = { id: 'R410A', name: 'R410A', group: 'annex1', gwp: 2088 };
+
+test('Nr. 9a remains binding from 2025 through and beyond the export derogation, with or without safety', () => {
+  for (const year of [2025, 2026, 2027, 2029, 2033, 2035, 2045])
+    for (const power of [5, 20])
+      for (const splitKind of ['airair', 'airwater'])
+        for (const safety of [false, true]) {
+          const rule = monoRule({ year, power, splitKind, safety });
+          const result = assessNewRF(rule, r410a);
+          assert.equal(rule.monoSplitRestriction, true);
+          assert.equal(result.cls, 'bad', `${year}/${power}/${splitKind}/${safety}`);
+          assert.match(result.reason, /Nr\. 9a/);
+          assert.equal(assessNewRFOverview(rule, r410a).cls, 'bad');
+        }
+  const earlier = monoRule({ year: 2024, safety: true });
+  assert.equal(earlier.monoSplitRestriction, false);
+  assert.equal(assessNewRF(earlier, r410a).cls, 'ok');
+});
+
+test('Nr. 9a GWP boundary is strict even when site safety is selected', () => {
+  for (const safety of [false, true]) {
+    const rule = monoRule({ safety });
+    assert.equal(assessNewRF(rule, { ...r410a, gwp: 749.99 }).cls, 'ok');
+    assert.equal(assessNewRF(rule, { ...r410a, gwp: 750 }).cls, 'bad');
+    assert.equal(assessNewRF(rule, { ...r410a, gwp: 750.01 }).cls, 'bad');
+  }
+});
+
+test('later Split safety exceptions remain available without weakening Nr. 9a', () => {
+  const r32 = { id: 'R32', name: 'R32', group: 'annex1', gwp: 675 };
+  assert.equal(assessNewRF(monoRule(), r32).cls, 'ok');
+  for (const [year, splitKind, power] of [
+    [2027, 'airwater', 5],
+    [2029, 'airair', 5],
+    [2033, 'airair', 20],
+    [2035, 'airair', 5]
+  ]) {
+    assert.equal(assessNewRF(monoRule({ year, splitKind, power }), r32).cls, 'bad');
+    assert.equal(assessNewRF(monoRule({ year, splitKind, power, safety: true }), r32).cls, 'warn');
+  }
+  assert.equal(assessNewRF(monoRule({ monoSplit: false }), r410a).cls, 'ok');
+  assert.equal(assessNewRF(monoRule({ monoSplit: false, year: 2029, safety: true }), r410a).cls, 'warn');
+});
+
+test('Nr. 9a only applies to selected qualifying Split systems and Annex I gases', () => {
+  for (const over of [
+    { system: 'ac', acType: 'self' },
+    { system: 'chiller' },
+    { system: 'refrigeration' },
+    { monoSplit: false }
+  ]) {
+    assert.equal(monoRule(over).monoSplitRestriction, false);
+  }
+  const annexII = { id: 'custom', name: 'Anhang II', group: 'annex2', gwp: 800 };
+  const natural = { id: 'R290', name: 'R290', group: 'natural', gwp: 0.02 };
+  const result = assessNewRF(monoRule({ safety: true }), annexII);
+  assert.equal(result.cls, 'warn');
+  assert.match(result.reason, /Anhang-I-F-Gase/);
+  assert.equal(assessNewRF(monoRule({ safety: true }), natural).cls, 'ok');
+});
+
+test('export decision does not change R410A service, leak inspection or existing Chiller exceptions', () => {
+  for (const year of [2026, 2027, 2032]) {
+    assert.equal(assessServiceRF('ac', year, r410a, 'virgin', false, false).cls, 'ok');
+  }
+  const leak = getLeakInspectionPlan({ charge: 3, gwp: r410a.gwp, group: r410a.group });
+  assert.equal(leak.belowThreshold, false);
+  assert.equal(leak.interval, 12);
+  for (const exception of ['card', 'semiconductor']) {
+    const rule = getNewEquipmentRule({ year: 2027, system: 'chiller', power: 10, [exception]: true });
+    assert.equal(rule.monoSplitRestriction, false);
+    assert.equal(assessNewRF(rule, r410a).cls, 'warn');
+  }
+});

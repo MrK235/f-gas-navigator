@@ -8,19 +8,14 @@
   "trackedDocuments": [
     "32024R0573",
     "32026R0286",
-    "32026R1975"
+    "32026R1975",
+    "32026D2702"
   ],
   "reviewedDocuments": [
     "32024R0573",
     "32026R0286",
-    "32026R1975"
+    "32026R1975",
+    "32026D2702"
   ],
-  "pendingReview": [
-    {
-      "celex": "32026D2702",
-      "title": "Commission Implementing Decision (EU) 2026/2702 of 10 December 2026 authorising, pursuant to Article 22(4) of Regulation (EU) 2024/573 of the European Parliament and of the Council on fluorinated greenhouse gases, the export of certain stocks of stationary heat pumps containing fluorinated greenhouse gases (notified under document C(2026) 8836)",
-      "date": "2026-12-10",
-      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32026D2702"
-    }
-  ]
+  "pendingReview": []
 }

@@ -63,6 +63,10 @@ Die Quellenprüfung verfolgt die Verordnung (EU) 2024/573 und die dokumentierten
 
 Die Quellenprüfung ändert Grenzwerte absichtlich nicht automatisch. Nach fachlicher Prüfung werden Regelcode und Rechtsquellen aktualisiert und die geprüfte CELEX-Nummer in `reviewedDocuments` in `data/legal-monitor.json` aufgenommen. `data/legal-sources.json` ist das zentrale Register für Rechtsgrundlagen, Ausnahmeakte und Wartungsstand.
 
+### Gezielte Rechtsprüfung 19.12.2026
+
+Der Beschluss (EU) 2026/2702 ist als Ausfuhr-Einzelfallgenehmigung nach Art. 22 Abs. 4 im Rechtsregister dokumentiert, nicht als berechnungsrelevante Ausnahme vom Inverkehrbringen. Die fachliche Prüfung umfasste den amtlichen englischen Volltext einschließlich Anhang (rechtsverbindlich ist nur die französische Fassung) sowie Anhang IV Nr. 9a. Daraus folgt keine neue GWP-Grenze. Zusätzlich wird die eigenständig geltende Mono-Split-Grenze nach Nr. 9a nicht mehr von der allgemeinen Sicherheitsausnahme abgeschwächt. Der Logikstand kennzeichnet diese gezielte Aktualisierung und keine vollständige Neubewertung aller Rechtsakte.
+
 ## GitHub Pages
 
 Der Workflow unter `.github/workflows/pages.yml` führt Tests und Formatprüfung aus und veröffentlicht danach nach Push auf `main` genau die App-Dateien (`npm run build:site` → `_site/`, ohne `.github`, `tests`, `scripts`). Der Rechtsmonitor (`legal-monitor.yml`) hat bewusst nur `contents: write` und deployt nicht. Pages muss in den Repository-Einstellungen unter **Settings → Pages → Build and deployment** GitHub Actions als Quelle verwenden.

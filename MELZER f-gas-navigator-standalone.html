@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-title" content="F-Gase" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="application-name" content="MELZER F-Gase Navigator" />
-    <meta name="app-version" content="1.2.0" />
+    <meta name="app-version" content="1.2.1" />
     <script>
 (() => {
   try {
@@ -1523,8 +1523,8 @@ html[data-theme='dark'] .pwa-install:hover {
             <span id="theme-label">Auto</span>
           </button>
           <div class="version">
-            VO (EU) 2024/573 · Logikstand <span id="logic-date">08.12.2026</span> · App
-            <span id="app-version-label">1.2.0</span>
+            VO (EU) 2024/573 · Logikstand <span id="logic-date">19.12.2026</span> · App
+            <span id="app-version-label">1.2.1</span>
           </div>
         </div>
       </div>
@@ -1943,7 +1943,7 @@ html[data-theme='dark'] .pwa-install:hover {
                   <input id="n-monosplit" type="checkbox" />
                   <span>
                     <b>Mono-Split mit &lt;3 kg Anhang-I-F-Gas</b>
-                    <span>Seit 2025 zusätzlich GWP &lt;750.</span>
+                    <span>Seit 2025 zusätzlich GWP &lt;750; für Nr. 9a gibt es keine Sicherheitsausnahme.</span>
                   </span>
                 </label>
                 <label class="check hidden" id="n-card-wrap">
@@ -2132,6 +2132,14 @@ html[data-theme='dark'] .pwa-install:hover {
         reason:
           r.name + ' ist kein fluoriertes Treibhausgas und liegt damit außerhalb der hier geprüften F-Gas-GWP-Grenze.'
       };
+    // Nr. 9a gilt eigenständig; die Sicherheitsausnahmen der Nr. 9b–f heben sie nicht auf.
+    if (rule.monoSplitRestriction && r.group === 'annex1' && r.gwp >= 750)
+      return {
+        cls: 'bad',
+        label: 'nicht zulässig',
+        reason:
+          'Anhang IV Nr. 9a: Bei Mono-Split mit weniger als 3 kg Anhang-I-F-Gas ist GWP ≥750 verboten. Diese Regel enthält keine Sicherheitsausnahme.'
+      };
     if (rule.cardException && r.gwp >= 150)
       return {
         cls: 'warn',
@@ -2165,7 +2173,7 @@ html[data-theme='dark'] .pwa-install:hover {
             ? `${r.name} mit GWP ${fmt(r.gwp)} liegt unter der maßgeblichen Grenze ${fmt(rule.limit)}.`
             : `Für ${r.name} greift in der ausgewerteten Anlagenkategorie im gewählten Jahr keine strengere GWP-Obergrenze.`
       };
-    if (rule.safety) {
+    if (rule.safety && !(rule.monoSplitRestriction && rule.onlyAnnex1)) {
       if (rule.fallback) {
         if (r.gwp < rule.fallback)
           return {
@@ -2253,7 +2261,8 @@ html[data-theme='dark'] .pwa-install:hover {
       note: '',
       exception: false,
       onlyAnnex1: false,
-      hfcOnly: false
+      hfcOnly: false,
+      monoSplitRestriction: false
     };
     if (system === 'refrigeration') {
       if (refType === 'self') {
@@ -2385,9 +2394,11 @@ html[data-theme='dark'] .pwa-install:hover {
             rule.tag = 'GWP <750';
           }
         }
-        if (monoSplit && y >= 2025 && !rule.noFgas) {
+        rule.monoSplitRestriction = !!monoSplit && y >= 2025;
+        if (rule.monoSplitRestriction) {
           rule.timeline.unshift(step('2025', 'Mono-Split <3 kg Anhang I: GWP <750', { limit: 750 }));
-          if (rule.limit === null || rule.limit > 750) {
+          rule.note = 'Anhang IV Nr. 9a gilt ohne Sicherheitsausnahme unabhängig von den späteren Split-Stufen.';
+          if (!rule.noFgas && (rule.limit === null || rule.limit > 750)) {
             rule.limit = 750;
             rule.onlyAnnex1 = true;
             rule.tag = 'Mono-Split: GWP <750';
@@ -2454,7 +2465,7 @@ globalThis.FGasLegal = Object.freeze({
     "pdfPages": 67,
     "consolidatedUrl": "https://eur-lex.europa.eu/legal-content/DE/ALL/?uri=CELEX%3A02024R0573-20240220",
     "commissionUrl": "https://climate.ec.europa.eu/areas-action/fluorinated-greenhouse-gases_en",
-    "reviewedAt": "2026-12-08"
+    "reviewedAt": "2026-12-19"
   },
   "references": {
     "leakArt5": {
@@ -2488,6 +2499,21 @@ globalThis.FGasLegal = Object.freeze({
     "annexIVAcSplit": {
       "label": "Anhang IV Nr. 9 – Split Klima/WP",
       "page": 56
+    },
+    "exportArt22": {
+      "label": "Art. 22 – Ein- und Ausfuhr",
+      "page": 38
+    },
+    "exportHeatPumps20262702": {
+      "label": "Durchführungsbeschluss (EU) 2026/2702 – Ausfuhr",
+      "celex": "32026D2702",
+      "href": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32026D2702",
+      "officialTextUrl": "https://publications.europa.eu/resource/cellar/6e46b302-f503-11f1-a9c0-01aa75ed71a1.0006.01/DOC_1",
+      "authenticLanguage": "fr",
+      "reviewedAt": "2026-12-19",
+      "scope": "exportOnly",
+      "meta": "Art. 22 Abs. 4 · nur bestimmte Lagerbestände · 11.12.2026–09.06.2027",
+      "note": "Nur ASM Commercial Broker LLC und Sernico GmbH dürfen den im Anhang des Beschlusses bezeichneten Lagerbestand an R410A-Wärmepumpen unter den dort genannten Bedingungen ausführen, sofern das Recht des Bestimmungslands dies zulässt. Ab 10.06.2027 dürfen diese Geräte weder ausgeführt noch in der EU in Verkehr gebracht werden. Keine allgemeine Ausnahme vom Inverkehrbringungsverbot; die GWP-Grenzen nach Anhang IV bleiben unverändert."
     },
     "corrigendumChiller": {
       "label": "Berichtigung 24.03.2025 – Nr. 13",
@@ -3063,7 +3089,7 @@ globalThis.FGasLegal = Object.freeze({
     let title = rule.tag;
     let cls = rule.noFgas ? 'warn' : rule.limit !== null ? 'info' : 'ok';
     let status = `Ziel für ${rule.year}`;
-    if (rule.safety) {
+    if (rule.safety && !(rule.monoSplitRestriction && rule.onlyAnnex1)) {
       title = rule.fallback
         ? `Regel: ${rule.tag} · Sicherheit ggf. <${rule.fallback}`
         : `Regel: ${rule.tag} · Sicherheitsausnahme prüfen`;
@@ -3121,9 +3147,15 @@ globalThis.FGasLegal = Object.freeze({
       note: 'Grün = zulässig. Gelb = bedingt zulässig, z. B. wegen späterer Verschärfung oder Sonderregel. Rot = im gewählten Jahr nicht zulässig.'
     });
 
+    const isSplit = sys === 'ac' && val('n-ac-type') === 'split';
     const detail = h`<p><b>40 kW:</b> Nur relevant für mehrteilige zentralisierte Kälteanlagen für „commercial use“ (Einzelhandel/Food-Service). Bei ≥40 kW gilt für Anhang-I-F-Gase seit 2022 GWP &lt;150; im Kaskaden-Primärkreis &lt;1.500.</p>
       <p><b>Chiller:</b> Eigene 12-kW-Grenze: ab 2027 ≤12 kW &lt;150, &gt;12 kW &lt;750; ab 2032 ≤12 kW grundsätzlich ohne F-Gas.</p>
-      <p><b>Klima/WP:</b> Self-contained und Split haben getrennte Zeitpläne; bei Split sind 12 kW sowie Luft/Wasser vs. Luft/Luft relevant.</p>`;
+      <p><b>Klima/WP:</b> Self-contained und Split haben getrennte Zeitpläne; bei Split sind 12 kW sowie Luft/Wasser vs. Luft/Luft relevant.</p>
+      ${
+        isSplit
+          ? h`<p><b>Ausfuhrgenehmigung (EU) 2026/2702:</b> ${LEGAL.references.exportHeatPumps20262702.note}</p>`
+          : ''
+      }`;
     const refs =
       sys === 'refrigeration'
         ? [legalRef('annexIVRefrigeration')]
@@ -3136,7 +3168,7 @@ globalThis.FGasLegal = Object.freeze({
             ]
           : val('n-ac-type') === 'self'
             ? [legalRef('annexIVAcSelf'), exceptionRef('card', 'Nur self-contained CARDs')]
-            : [legalRef('annexIVAcSplit')];
+            : [legalRef('annexIVAcSplit'), legalRef('exportArt22'), legalRef('exportHeatPumps20262702')];
 
     return {
       view: {

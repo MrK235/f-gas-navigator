@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { buildSparqlQuery, collectPendingActs } from '../scripts/check-legal-updates.mjs';
 
 test('monitor query follows amendments, corrections and implementing acts for tracked F-Gas laws', () => {
@@ -62,4 +63,20 @@ test('corrigenda retain their CELEX suffix and remain separate from the base act
     collectPendingActs(rows, monitor).map(item => item.celex),
     ['32024R0573R(01)']
   );
+});
+
+test('reviewed 2026/2702 is tracked for amendments without reopening the same finding', async () => {
+  const monitor = JSON.parse(await readFile(new URL('../data/legal-monitor.json', import.meta.url), 'utf8'));
+  const celex = '32026D2702';
+  assert.ok(monitor.trackedDocuments.includes(celex));
+  assert.ok(monitor.reviewedDocuments.includes(celex));
+  assert.ok(!monitor.pendingReview.some(item => item.celex === celex));
+  assert.match(buildSparqlQuery(monitor.trackedDocuments), /32026D2702/);
+  const rows = [
+    { actId: { value: celex }, date: { value: '2026-12-10' } },
+    { actId: { value: '32026D2702R(01)' }, date: { value: '2026-12-19' } }
+  ];
+  const pending = collectPendingActs(rows, monitor);
+  assert.ok(!pending.some(item => item.celex === celex));
+  assert.ok(pending.some(item => item.celex === '32026D2702R(01)'));
 });

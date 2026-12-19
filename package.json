@@ -13,5 +13,5 @@
     "monitor:probe": "node scripts/probe-legal-updates.mjs",
     "monitor:legal": "node scripts/check-legal-updates.mjs"
   },
-  "version": "1.2.0"
+  "version": "1.2.1"
 }
