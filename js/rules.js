@@ -1,4 +1,8 @@
 (() => {
+  // Wird von scripts/sync.mjs gesetzt (Quelle: package.json). Die Kopfzeile zeigt diesen Wert,
+  // damit immer die Version der tatsächlich rechnenden Regeln sichtbar ist.
+  const RULES_VERSION = '1.2.2';
+
   const fmt = value => new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 }).format(value);
 
   /** Returns the Article 5 interval plan for F-gases and Annex II group 1 gases. */
@@ -94,13 +98,51 @@
     };
   }
 
-  const isCardExceptionEligible = ({ year, system, power }) =>
-    system === 'chiller' && year >= 2027 && year <= 2030 && power > 0 && power <= 12;
+  /** VO (EU) 2026/1975 Art. 1: Chiller ≤12 kW (Abs. 1), in sich geschlossene Klimageräte ≤12 kW (Abs. 2) und ≤50 kW (Abs. 3). */
+  const isCardExceptionEligible = ({ year, system, acType, power }) =>
+    year >= 2027 &&
+    year <= 2030 &&
+    power > 0 &&
+    ((system === 'chiller' && power <= 12) || (system === 'ac' && acType === 'self' && power <= 50));
 
   const isSemiconductorExceptionEligible = ({ year, system, power, below50 }) =>
     system === 'chiller' && year >= 2027 && year <= 2029 && power > 0 && (power <= 12 || (power > 12 && below50));
 
+  /**
+   * Befristete Ausnahmen, die für die Anlage in Frage kommen (nur Hinweis, keine Wirkung auf das Ergebnis).
+   * Die Fälle stehen als Daten in data/legal-sources.json: `above` ist exklusiv, `upTo` inklusiv (kW).
+   */
+  function findExceptionHints({ year, system, refType, acType, splitKind, power = 0 }, exceptions) {
+    const hints = [];
+    for (const exception of exceptions) {
+      for (const c of exception.cases ?? []) {
+        const until = c.until ?? exception.appliesUntil;
+        if (year < Number(exception.appliesFrom.slice(0, 4)) || year > Number(until.slice(0, 4))) continue;
+        if (c.system !== system) continue;
+        if (c.refType && c.refType !== refType) continue;
+        if (c.acType && c.acType !== acType) continue;
+        if (c.splitKind && c.splitKind !== splitKind) continue;
+        if (c.above !== undefined && !(power > c.above)) continue;
+        if (c.upTo !== undefined && !(power <= c.upTo)) continue;
+        hints.push({ exception, condition: c.condition, until });
+      }
+    }
+    return hints;
+  }
+
   function assessNewRF(rule, r) {
+    const result = assessNewRFBase(rule, r);
+    // Ohne Angabe der Bauart darf ein von Nr. 9a möglicherweise verbotenes Gerät nicht als zulässig erscheinen.
+    if (rule.monoSplitOpen && r?.group === 'annex1' && r.gwp >= 750 && result.cls !== 'bad')
+      return {
+        cls: 'warn',
+        label: 'gesondert prüfen',
+        reason: `Bitte die Bauart der Split-Anlage angeben: Mono-Split mit weniger als 3 kg Anhang-I-F-Gas ist seit 2025 mit GWP ≥750 verboten (Anhang IV Nr. 9a). ${r.name} hat GWP ${fmt(r.gwp)}.`
+      };
+    return result;
+  }
+
+  function assessNewRFBase(rule, r) {
     if (!r || r.id === 'open') return { cls: 'info', label: 'nicht gewählt', reason: 'Kein Kältemittel ausgewählt.' };
     if (r.group === 'natural')
       return {
@@ -209,7 +251,10 @@
     { year = /^\d{4}$/.test(when) ? Number(when) : null, limit = null, noFgas = false } = {}
   ) => ({ when, year, text, limit, noFgas });
 
-  /** Annex IV decision logic for new equipment (previously inside the UI layer). */
+  /**
+   * Annex IV decision logic for new equipment (previously inside the UI layer).
+   * `monoSplit`: true = Mono-Split <3 kg, false = andere Split-Anlage, null = noch nicht angegeben.
+   */
   function getNewEquipmentRule({
     year,
     system,
@@ -239,7 +284,8 @@
       exception: false,
       onlyAnnex1: false,
       hfcOnly: false,
-      monoSplitRestriction: false
+      monoSplitRestriction: false,
+      monoSplitOpen: false
     };
     if (system === 'refrigeration') {
       if (refType === 'self') {
@@ -380,6 +426,10 @@
             rule.onlyAnnex1 = true;
             rule.tag = 'Mono-Split: GWP <750';
           }
+        } else if (monoSplit === null && y >= 2025) {
+          rule.monoSplitOpen = true;
+          rule.timeline.unshift(step('2025', 'Nur Mono-Split <3 kg Anhang I: GWP <750', { limit: 750 }));
+          if (!rule.noFgas && rule.limit === null) rule.tag = 'abhängig von der Bauart (Nr. 9a)';
         }
       }
     } else {
@@ -389,7 +439,7 @@
     rule.system = system;
     rule.below50 = below50;
     rule.safety = safety;
-    rule.cardException = !!card && isCardExceptionEligible({ year: y, system, power: p });
+    rule.cardException = !!card && isCardExceptionEligible({ year: y, system, acType, power: p });
     rule.semiconductorException =
       !!semiconductor && isSemiconductorExceptionEligible({ year: y, system, power: p, below50 });
     return rule;
@@ -418,10 +468,12 @@
   }
 
   globalThis.FGasRules = Object.freeze({
+    RULES_VERSION,
     getLeakInspectionPlan,
     assessServiceRF,
     isCardExceptionEligible,
     isSemiconductorExceptionEligible,
+    findExceptionHints,
     assessNewRF,
     getNewEquipmentRule,
     assessNewRFOverview,

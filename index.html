@@ -17,11 +17,11 @@
     <meta name="apple-mobile-web-app-title" content="F-Gase" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="application-name" content="MELZER F-Gase Navigator" />
-    <meta name="app-version" content="1.2.1" />
-    <script src="./js/theme-init.js"></script>
-    <link rel="stylesheet" href="./css/styles.css" />
+    <meta name="app-version" content="1.2.2" />
+    <script src="./js/theme-init.js?v=1.2.2"></script>
+    <link rel="stylesheet" href="./css/styles.css?v=1.2.2" />
 
-    <link rel="stylesheet" href="./css/pwa.css" />
+    <link rel="stylesheet" href="./css/pwa.css?v=1.2.2" />
   </head>
   <body>
     <header>
@@ -74,8 +74,8 @@
             <span id="theme-label">Auto</span>
           </button>
           <div class="version">
-            VO (EU) 2024/573 · Logikstand <span id="logic-date">19.12.2026</span> · App
-            <span id="app-version-label">1.2.1</span>
+            VO (EU) 2024/573 · Logikstand <span id="logic-date">22.12.2026</span> · App
+            <span id="app-version-label">1.2.2</span>
           </div>
         </div>
       </div>
@@ -96,6 +96,10 @@
     </section>
 
     <main>
+      <p class="version-warning" id="version-warning" role="alert" hidden>
+        <b>App nicht vollständig aktualisiert.</b> Oberfläche und Regeln stammen aus verschiedenen Versionen. Bitte die
+        Seite neu laden und Ergebnisse bis dahin nicht verwenden.
+      </p>
       <nav class="routes" aria-label="Prüfart">
         <div class="route-list" role="tablist" aria-label="Prüfart wählen">
           <button
@@ -409,6 +413,20 @@
               </select>
             </div>
 
+            <div class="field hidden" id="n-monosplit-wrap">
+              <label class="flabel" for="n-monosplit">Bauart der Split-Anlage</label>
+              <select id="n-monosplit" aria-describedby="n-monosplit-hint">
+                <option value="unknown" selected>Bitte wählen …</option>
+                <option value="1">Mono-Split, unter 3 kg Füllmenge</option>
+                <option value="ab3">Mono-Split, ab 3 kg Füllmenge</option>
+                <option value="multi">Multi-Split / VRF</option>
+              </select>
+              <div class="small" id="n-monosplit-hint">
+                Mono-Split: ein Außengerät mit einem Innengerät. Unter 3 kg Anhang-I-F-Gas gilt seit 2025 GWP &lt;750;
+                für Nr. 9a gibt es keine Sicherheitsausnahme.
+              </div>
+            </div>
+
             <div class="field hidden" id="n-power-wrap">
               <label class="flabel" for="n-power">Nennleistung in kW</label>
               <input
@@ -490,13 +508,6 @@
                     <span>Relevant für bestimmte 2.500er-Verbote.</span>
                   </span>
                 </label>
-                <label class="check hidden" id="n-monosplit-wrap">
-                  <input id="n-monosplit" type="checkbox" />
-                  <span>
-                    <b>Mono-Split mit &lt;3 kg Anhang-I-F-Gas</b>
-                    <span>Seit 2025 zusätzlich GWP &lt;750; für Nr. 9a gibt es keine Sicherheitsausnahme.</span>
-                  </span>
-                </label>
                 <label class="check hidden" id="n-card-wrap">
                   <input id="n-card" type="checkbox" />
                   <span>
@@ -571,10 +582,10 @@
         <button id="pwa-bar-primary" class="primary" type="button">OK</button>
       </div>
     </div>
-    <script defer src="./js/rules.js"></script>
-    <script defer src="./js/legal-data.js"></script>
-    <script defer src="./js/app.js"></script>
+    <script defer src="./js/rules.js?v=1.2.2"></script>
+    <script defer src="./js/legal-data.js?v=1.2.2"></script>
+    <script defer src="./js/app.js?v=1.2.2"></script>
 
-    <script defer src="./js/pwa.js"></script>
+    <script defer src="./js/pwa.js?v=1.2.2"></script>
   </body>
 </html>

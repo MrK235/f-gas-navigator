@@ -1,8 +1,17 @@
 (() => {
   'use strict';
 
-  const { assessNewRF, assessNewRFOverview, assessServiceRF, getLeakInspectionPlan, getNewEquipmentRule } =
-    globalThis.FGasRules;
+  const {
+    RULES_VERSION,
+    assessNewRF,
+    assessNewRFOverview,
+    assessServiceRF,
+    findExceptionHints,
+    isCardExceptionEligible,
+    isSemiconductorExceptionEligible,
+    getLeakInspectionPlan,
+    getNewEquipmentRule
+  } = globalThis.FGasRules;
   const LEGAL = globalThis.FGasLegal;
 
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -494,7 +503,6 @@
     const power = Number.isFinite(numberValue('n-power')) ? numberValue('n-power') : 0;
     const y = yearValue('n-year');
     const below50 = checked('n-below50');
-    const { isCardExceptionEligible, isSemiconductorExceptionEligible } = globalThis.FGasRules;
     const show = (id, visible) => $(id).classList.toggle('hidden', !visible);
     show('n-ref-type-wrap', sys === 'refrigeration');
     show('n-ac-type-wrap', sys === 'ac');
@@ -503,9 +511,15 @@
     show('n-split-kind-wrap', sys === 'ac' && acType === 'split' && power <= 12);
     show('n-monosplit-wrap', sys === 'ac' && acType === 'split');
     show('n-below50-wrap', sys !== 'ac');
-    show('n-card-wrap', isCardExceptionEligible({ year: y, system: sys, power }));
+    show('n-card-wrap', isCardExceptionEligible({ year: y, system: sys, acType, power }));
     show('n-semiconductor-wrap', isSemiconductorExceptionEligible({ year: y, system: sys, power, below50 }));
   }
+
+  /** true = Mono-Split <3 kg, false = andere Split-Anlage, null = noch nicht angegeben. */
+  const monoSplitValue = () => {
+    const value = val('n-monosplit');
+    return value === 'unknown' ? null : value === '1';
+  };
 
   function readNewRule() {
     return getNewEquipmentRule({
@@ -516,7 +530,7 @@
       power: Number.isFinite(numberValue('n-power')) ? numberValue('n-power') : 0,
       splitKind: val('n-split-kind'),
       cascade: radio('n-cascade') === 'yes',
-      monoSplit: checked('n-monosplit'),
+      monoSplit: monoSplitValue(),
       below50: checked('n-below50'),
       safety: checked('n-safety'),
       card: checked('n-card'),
@@ -549,6 +563,12 @@
       : rule.limit !== null
         ? `Die relevante GWP-Grenze ist kleiner als ${fmt(rule.limit)}${rule.onlyAnnex1 ? ' für die bezeichnete Anhang-I-Regel' : ''}.`
         : 'Für diese Anlagenkategorie greift im gewählten Jahr keine weitere allgemeine GWP-Obergrenze aus der ausgewerteten Anhang-IV-Zeile.';
+    if (!hasRF && rule.monoSplitOpen && rule.limit === null && !rule.noFgas) {
+      title = 'Bauart angeben';
+      cls = 'warn';
+      explain =
+        'Für Mono-Split mit weniger als 3 kg Anhang-I-F-Gas gilt seit 2025 GWP <750 (Nr. 9a). Für andere Split-Anlagen greift im gewählten Jahr keine GWP-Obergrenze.';
+    }
     let assessment = null;
     if (hasRF) {
       assessment = assessNewRF(rule, r);
@@ -557,6 +577,24 @@
       title = `${r.name}: ${assessment.label}`;
       explain = assessment.reason;
     }
+    // Nr. 9a kennt keine dieser Ausnahmen; bei zulässigen oder bereits gewählten Ausnahmen ist der Hinweis unnötig.
+    const query = {
+      year: rule.year,
+      system: sys,
+      refType: val('n-ref-type'),
+      acType: val('n-ac-type'),
+      splitKind: val('n-split-kind'),
+      power: rule.power
+    };
+    const showHints =
+      assessment?.cls !== 'ok' &&
+      !rule.cardException &&
+      !rule.semiconductorException &&
+      !(rule.monoSplitRestriction && hasRF && r.gwp >= 750);
+    const hints = showHints ? findExceptionHints(query, LEGAL.exceptions) : [];
+    const cardOption = showHints && isCardExceptionEligible(query);
+    const hasHints = hints.length > 0 || cardOption;
+    if (hasHints && assessment?.cls === 'bad') explain += ' Befristete Ausnahmen für bestimmte Geräte: siehe unten.';
 
     const factItems = [
       ['Anwendungsfall', rule.scope],
@@ -584,6 +622,20 @@
         h`<p><b>Ausnahme für Halbleiter-Chiller gewählt</b></p><p>Die Ausnahme gilt nur für bestimmte Chiller in der Halbleiterfertigung von 2027 bis 2029 und setzt die Kennzeichnung nach Artikel 12 voraus.</p>`
       );
     }
+    const hintNote = hasHints
+      ? core('warncore', [
+          h`<p><b>Befristete Ausnahmen für bestimmte Geräte</b></p>`,
+          hints.length
+            ? h`<p>Im Ergebnis nicht berücksichtigt. Trifft einer dieser Fälle zu, ist das Inverkehrbringen trotz der GWP-Grenze erlaubt, sofern das Gerät nach Art. 12 Abs. 2 gekennzeichnet ist:</p><ul class="hint-list">${hints.map(
+                hint =>
+                  h`<li><b>${hint.exception.title}</b> (bis ${formatIsoDate(hint.until)})<span>${hint.condition}</span><a href="${hint.exception.pdfUrl}" target="_blank" rel="noopener">${hint.exception.label.split(' – ').pop()}</a></li>`
+              )}</ul>`
+            : '',
+          cardOption
+            ? h`<p class="hint-option"><b>Druckluft-Kältetrockner?</b> Dafür gibt es eine eigene Option unter „Erweiterte Angaben / Ausnahmen“.</p>`
+            : ''
+        ])
+      : '';
     const timeline = core(
       '',
       h`<p><b>Relevante Stufen</b></p>${timelineHtml(rule.timeline.map(x => [x.when, x.text]))}`
@@ -616,7 +668,7 @@
               exceptionRef('card', 'Nur CARDs ≤12 kW')
             ]
           : val('n-ac-type') === 'self'
-            ? [legalRef('annexIVAcSelf'), exceptionRef('card', 'Nur self-contained CARDs')]
+            ? [legalRef('annexIVAcSelf'), exceptionRef('card', 'Nur self-contained CARDs ≤50 kW')]
             : [legalRef('annexIVAcSplit'), legalRef('exportArt22'), legalRef('exportHeatPumps20262702')];
 
     return {
@@ -625,7 +677,7 @@
         cls,
         title,
         explain,
-        body: raw(part([facts(factItems), rfCheck, ruleNote, exceptionNote, timeline, compare])),
+        body: raw(part([facts(factItems), rfCheck, hintNote, ruleNote, exceptionNote, timeline, compare])),
         details: sourcesBlock(detail, refs)
       }
     };
@@ -926,14 +978,6 @@
     if (els[0].type === 'checkbox') return els[0].checked ? '1' : '0';
     return els[0].value;
   }
-  function defaultField(spec) {
-    const els = fieldElements(spec);
-    if (els[0].type === 'radio') return els.find(e => e.defaultChecked)?.value ?? '';
-    if (els[0].type === 'checkbox') return els[0].defaultChecked ? '1' : '0';
-    if (els[0].tagName === 'SELECT')
-      return [...els[0].options].find(o => o.defaultSelected)?.value ?? els[0].options[0].value;
-    return els[0].defaultValue;
-  }
   function writeField(spec, value) {
     const els = fieldElements(spec);
     if (els[0].type === 'radio') {
@@ -954,9 +998,12 @@
 
   function buildHash() {
     const params = new URLSearchParams();
-    for (const [key, spec] of Object.entries(ROUTES[activeRoute].params)) {
-      const value = readField(spec);
-      if (value !== defaultField(spec)) params.set(key, value);
+    const { params: specs } = ROUTES[activeRoute];
+    const custom = readField(specs.rf) === 'custom';
+    for (const [key, spec] of Object.entries(specs)) {
+      // Alle Werte ausschreiben: Standardwerte (vor allem das aktuelle Jahr) können sich bis zum Öffnen ändern.
+      if ((key === 'gwp' || key === 'grp') && !custom) continue;
+      params.set(key, readField(spec));
     }
     const query = params.toString();
     return `#${activeRoute}${query ? `?${query}` : ''}`;
@@ -974,28 +1021,35 @@
     }, 150);
   }
 
-  /** Wendet `#route?key=value&…` an. Gibt true zurück, wenn ein Hash ausgewertet wurde. */
+  /**
+   * Wendet `#route?key=value&…` an; nicht genannte Felder erhalten ihren Standardwert.
+   * Gibt true zurück, wenn ein Hash ausgewertet wurde.
+   */
   function applyHash() {
     const [name, query = ''] = location.hash.slice(1).split('?');
     if (!ROUTES[name]) return false;
     const params = new URLSearchParams(query);
+    resetInputs($(`ws-${name}`));
     for (const [key, spec] of Object.entries(ROUTES[name].params)) {
       if (params.has(key)) writeField(spec, params.get(key));
     }
     route(name);
     update(name, { commit: true });
+    // Links aus Versionen vor 1.2.2 enthalten das Jahr nicht, wenn es beim Versenden das aktuelle war.
+    if (query && ROUTES[name].params.year && !params.has('year'))
+      toast(`Link ohne Jahresangabe – gerechnet wird mit ${yearValue(ROUTES[name].params.year)}`, 6000);
     return true;
   }
 
   /* ------------------------------------------------------------------ *
    * Aktionen: PDF, Link, Zurücksetzen
    * ------------------------------------------------------------------ */
-  function toast(message) {
+  function toast(message, duration = 2400) {
     const t = $('toast');
     t.textContent = message;
     t.classList.add('show');
     clearTimeout(toast.timer);
-    toast.timer = setTimeout(() => t.classList.remove('show'), 2400);
+    toast.timer = setTimeout(() => t.classList.remove('show'), duration);
   }
 
   function inputLabel(el) {
@@ -1160,6 +1214,12 @@
   /* ------------------------------------------------------------------ *
    * Start
    * ------------------------------------------------------------------ */
+  // Kopfzeile und Protokoll zeigen die Version der geladenen Regeln, nicht die der HTML-Datei.
+  $('app-version-label').textContent = RULES_VERSION;
+  $('logic-date').textContent = formatIsoDate(LEGAL.legalBasis.reviewedAt);
+  const htmlVersion = document.querySelector('meta[name="app-version"]')?.content;
+  $('version-warning').hidden = RULES_VERSION === LEGAL.appVersion && RULES_VERSION === htmlVersion;
+
   fillSelect('l-rf', DEFAULT_RF.l, false);
   fillSelect('s-rf', DEFAULT_RF.s, false);
   fillSelect('n-rf', DEFAULT_RF.n, true);

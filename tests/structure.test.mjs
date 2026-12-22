@@ -44,10 +44,15 @@ test('release metadata is in sync: version, Logikstand, legal register, service-
   const stale = await sync({ check: true });
   assert.deepEqual(stale, [], `Bitte "npm run sync" ausführen: ${stale.join(', ')}`);
   const pkg = JSON.parse(await read('package.json'));
-  assert.match(
-    await read('service-worker.js'),
-    new RegExp(`melzer-f-gas-navigator-v${pkg.version.replace(/\./g, '\\.')}'`)
-  );
+  assert.match(await read('service-worker.js'), new RegExp(`const VERSION = '${pkg.version.replace(/\./g, '\\.')}'`));
+  await import('../js/rules.js');
+  await import('../js/legal-data.js');
+  assert.equal(globalThis.FGasRules.RULES_VERSION, pkg.version);
+  assert.equal(globalThis.FGasLegal.appVersion, pkg.version);
+  // Skripte und Styles tragen die Version in der URL, damit nie Dateien verschiedener Versionen gemischt werden.
+  const assets = [...(await read('index.html')).matchAll(/"\.\/(?:css|js)\/[^"]+"/g)].map(m => m[0]);
+  assert.equal(assets.length, 7);
+  for (const asset of assets) assert.ok(asset.endsWith(`?v=${pkg.version}"`), asset);
 });
 
 test('standalone HTML is up to date and self-contained', async () => {
@@ -63,6 +68,7 @@ test('standalone HTML is up to date and self-contained', async () => {
   assert.doesNotMatch(html, /<script[^>]+src=/);
   assert.doesNotMatch(html, /<link rel="stylesheet"/);
   assert.doesNotMatch(html, /type="module"/);
+  assert.doesNotMatch(html, /\?v=\d/);
 });
 
 test('every legal link of the app comes from the register', async () => {

@@ -1,5 +1,6 @@
 // GENERATED from data/legal-sources.json by scripts/sync.mjs – do not edit by hand.
 globalThis.FGasLegal = Object.freeze({
+  "appVersion": "1.2.2",
   "legalBasis": {
     "title": "Verordnung (EU) 2024/573 über fluorierte Treibhausgase",
     "celex": "32024R0573",
@@ -8,7 +9,7 @@ globalThis.FGasLegal = Object.freeze({
     "pdfPages": 67,
     "consolidatedUrl": "https://eur-lex.europa.eu/legal-content/DE/ALL/?uri=CELEX%3A02024R0573-20240220",
     "commissionUrl": "https://climate.ec.europa.eu/areas-action/fluorinated-greenhouse-gases_en",
-    "reviewedAt": "2026-12-19"
+    "reviewedAt": "2026-12-22"
   },
   "references": {
     "leakArt5": {
@@ -86,6 +87,166 @@ globalThis.FGasLegal = Object.freeze({
       "appliesUntil": "2030-12-31",
       "label": "Sonderausnahme Druckluft-Kältetrockner – VO (EU) 2026/1975",
       "meta": "Nur CARDs · 01.01.2027–31.12.2030"
+    },
+    {
+      "id": "machineTools",
+      "title": "Chiller in Werkzeugmaschinen",
+      "celex": "32026R2485",
+      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32026R2485",
+      "pdfUrl": "https://eur-lex.europa.eu/legal-content/DE/TXT/PDF/?uri=CELEX%3A32026R2485",
+      "appliesFrom": "2027-01-01",
+      "appliesUntil": "2030-12-31",
+      "label": "Chiller in Werkzeugmaschinen – VO (EU) 2026/2485",
+      "cases": [
+        {
+          "system": "chiller",
+          "upTo": 12,
+          "condition": "Speziell für (Rück-)Kühlung und Temperaturregelung konzipiert und in Werkzeugmaschinen für die Materialverarbeitung integriert, bis 12 kW."
+        }
+      ]
+    },
+    {
+      "id": "indoorHeatPumps",
+      "title": "Innen aufgestellte Monoblock-Wärmepumpen",
+      "celex": "32026R2486",
+      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32026R2486",
+      "pdfUrl": "https://eur-lex.europa.eu/legal-content/DE/TXT/PDF/?uri=CELEX%3A32026R2486",
+      "appliesFrom": "2027-01-01",
+      "appliesUntil": "2027-12-31",
+      "label": "Innen aufgestellte Monoblock-Wärmepumpen – VO (EU) 2026/2486",
+      "cases": [
+        {
+          "system": "ac",
+          "acType": "self",
+          "above": 20,
+          "upTo": 50,
+          "condition": "Sole/Wasser- oder Wasser/Wasser-Monoblock-Wärmepumpe für die Innenaufstellung, über 20 bis 50 kW."
+        },
+        {
+          "system": "ac",
+          "acType": "self",
+          "upTo": 12,
+          "condition": "Luft/Wasser-Monoblock-Wärmepumpe für die Innenaufstellung mit Zweikanal-Außenluftzufuhr, bis 12 kW. Zweikanal-Geräte gelten rechtlich als Split-System (Fußnote 1 zu Anhang IV Nr. 9)."
+        },
+        {
+          "system": "ac",
+          "acType": "split",
+          "splitKind": "airwater",
+          "upTo": 12,
+          "condition": "Luft/Wasser-Monoblock-Wärmepumpe für die Innenaufstellung mit Zweikanal-Außenluftzufuhr, bis 12 kW."
+        }
+      ]
+    },
+    {
+      "id": "medicalChillers",
+      "title": "Medizinische Chiller",
+      "celex": "32026R2491",
+      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32026R2491",
+      "pdfUrl": "https://eur-lex.europa.eu/legal-content/DE/TXT/PDF/?uri=CELEX%3A32026R2491",
+      "appliesFrom": "2027-01-01",
+      "appliesUntil": "2028-12-31",
+      "label": "Medizinische Chiller – VO (EU) 2026/2491",
+      "cases": [
+        {
+          "system": "chiller",
+          "upTo": 12,
+          "condition": "Zur genauen Thermoregulierung bei intensivmedizinischen und lebenserhaltenden Verfahren, bis 12 kW."
+        }
+      ]
+    },
+    {
+      "id": "laundry",
+      "title": "Gewerbliche Wäschereigeräte mit Wärmepumpe",
+      "celex": "32026R2520",
+      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32026R2520",
+      "pdfUrl": "https://eur-lex.europa.eu/legal-content/DE/TXT/PDF/?uri=CELEX%3A32026R2520",
+      "appliesFrom": "2027-01-01",
+      "appliesUntil": "2030-12-31",
+      "label": "Gewerbliche Wäschereigeräte mit Wärmepumpe – VO (EU) 2026/2520",
+      "cases": [
+        {
+          "system": "ac",
+          "acType": "self",
+          "upTo": 10,
+          "until": "2028-12-31",
+          "condition": "Gewerbliche Wäschetrockner bis 10 kW, ausgelegt für Dauerbetrieb über den ganzen Tag und Trocknungszyklen von höchstens einer Stunde."
+        },
+        {
+          "system": "ac",
+          "acType": "self",
+          "above": 10,
+          "upTo": 50,
+          "condition": "Gewerbliche Wäschetrockner über 10 bis 50 kW sowie gewerbliche Waschtrockner über 10 bis 50 kW mit 15 bis 40 kg Waschkapazität."
+        }
+      ]
+    },
+    {
+      "id": "laboratory",
+      "title": "Umweltsimulation und Laborgeräte",
+      "celex": "32024R2729",
+      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32024R2729",
+      "pdfUrl": "https://eur-lex.europa.eu/legal-content/DE/TXT/PDF/?uri=CELEX%3A32024R2729",
+      "appliesFrom": "2025-01-01",
+      "appliesUntil": "2028-12-31",
+      "label": "Umweltsimulation und Laborgeräte – VO (EU) 2024/2729",
+      "cases": [
+        {
+          "system": "refrigeration",
+          "refType": "self",
+          "condition": "Umweltsimulation mit Prüfkammer für Anwendungen unter −50 °C, Labor-Sprüh- oder Gefriertrocknung, Laborzentrifugen."
+        }
+      ]
+    },
+    {
+      "id": "cryogenic",
+      "title": "Mechanische kryogene Gefriergeräte",
+      "celex": "32024R3120",
+      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32024R3120",
+      "pdfUrl": "https://eur-lex.europa.eu/legal-content/DE/TXT/PDF/?uri=CELEX%3A32024R3120",
+      "appliesFrom": "2025-01-01",
+      "appliesUntil": "2028-12-31",
+      "label": "Mechanische kryogene Gefriergeräte – VO (EU) 2024/3120",
+      "cases": [
+        {
+          "system": "refrigeration",
+          "refType": "self",
+          "condition": "Mechanische kryogene Gefriergeräte (−150 °C)."
+        }
+      ]
+    },
+    {
+      "id": "blood",
+      "title": "Bluttransport und Blutplasma",
+      "celex": "32024R3122",
+      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32024R3122",
+      "pdfUrl": "https://eur-lex.europa.eu/legal-content/DE/TXT/PDF/?uri=CELEX%3A32024R3122",
+      "appliesFrom": "2025-01-01",
+      "appliesUntil": "2026-12-31",
+      "label": "Bluttransport und Blutplasma – VO (EU) 2024/3122",
+      "cases": [
+        {
+          "system": "refrigeration",
+          "refType": "self",
+          "condition": "Bluttransportboxen und Blutplasma-Kontaktschockfroster."
+        }
+      ]
+    },
+    {
+      "id": "foodService",
+      "title": "Geräte für das Lebensmittelgewerbe",
+      "celex": "32025R0033",
+      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32025R0033",
+      "pdfUrl": "https://eur-lex.europa.eu/legal-content/DE/TXT/PDF/?uri=CELEX%3A32025R0033",
+      "appliesFrom": "2025-01-01",
+      "appliesUntil": "2026-06-30",
+      "label": "Geräte für das Lebensmittelgewerbe – VO (EU) 2025/33",
+      "cases": [
+        {
+          "system": "refrigeration",
+          "refType": "self",
+          "condition": "Bestimmte Schnellkühler/-froster, Speiseeisbereiter, Eismaschinen, Speisentransportwagen, Gärschränke, Slush- und Softeismaschinen; Leistungsgrenzen siehe Verordnung."
+        }
+      ]
     }
   ]
 });

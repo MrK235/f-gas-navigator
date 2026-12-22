@@ -6,6 +6,7 @@ const {
   assessNewRFOverview,
   assessServiceRF,
   getLeakInspectionPlan,
+  findExceptionHints,
   getNewEquipmentRule,
   isCardExceptionEligible,
   isSemiconductorExceptionEligible
@@ -79,10 +80,14 @@ test('the 2032 GWP 750 service restriction applies to stationary refrigeration o
   assert.equal(assessServiceRF('refrigeration', 2032, refrigerant, 'virgin', false, true).conditional, true);
 });
 
-test('CARD exception eligibility is limited to chillers up to 12 kW in 2027–2030', () => {
+test('CARD exception covers all three cases of (EU) 2026/1975 Art. 1 in 2027–2030', () => {
   assert.equal(isCardExceptionEligible({ year: 2027, system: 'chiller', power: 12 }), true);
   assert.equal(isCardExceptionEligible({ year: 2030, system: 'chiller', power: 12.01 }), false);
-  assert.equal(isCardExceptionEligible({ year: 2027, system: 'ac', power: 10 }), false);
+  for (const power of [10, 12, 12.01, 50])
+    assert.equal(isCardExceptionEligible({ year: 2027, system: 'ac', acType: 'self', power }), true, `${power} kW`);
+  assert.equal(isCardExceptionEligible({ year: 2027, system: 'ac', acType: 'self', power: 50.01 }), false);
+  assert.equal(isCardExceptionEligible({ year: 2027, system: 'ac', acType: 'split', power: 10 }), false);
+  assert.equal(isCardExceptionEligible({ year: 2031, system: 'ac', acType: 'self', power: 10 }), false);
   assert.equal(isCardExceptionEligible({ year: 2031, system: 'chiller', power: 12 }), false);
 });
 
@@ -346,4 +351,60 @@ test('export decision does not change R410A service, leak inspection or existing
     assert.equal(rule.monoSplitRestriction, false);
     assert.equal(assessNewRF(rule, r410a).cls, 'warn');
   }
+});
+
+/* ---------- 1.2.2: Kältetrockner, Bauart der Split-Anlage, Hinweise auf befristete Ausnahmen ---------- */
+
+const { default: legalSources } = await import('../data/legal-sources.json', { with: { type: 'json' } });
+const r134a = { id: 'R134a', name: 'R134a', group: 'annex1', gwp: 1430 };
+
+test('self-contained compressed-air dryers up to 50 kW are conditionally allowed with the CARD option', () => {
+  for (const power of [10, 30]) {
+    const base = { year: 2027, system: 'ac', acType: 'self', power };
+    assert.equal(assessNewRF(getNewEquipmentRule(base), r134a).cls, 'bad');
+    assert.equal(assessNewRF(getNewEquipmentRule({ ...base, card: true }), r134a).cls, 'warn');
+  }
+  const large = getNewEquipmentRule({ year: 2030, system: 'ac', acType: 'self', power: 60, card: true });
+  assert.equal(assessNewRF(large, r134a).cls, 'bad');
+});
+
+test('split without a stated design is never shown as allowed when Nr. 9a could forbid it', () => {
+  const open = monoRule({ monoSplit: null });
+  assert.equal(open.monoSplitOpen, true);
+  const result = assessNewRF(open, r410a);
+  assert.equal(result.label, 'gesondert prüfen');
+  assert.match(result.reason, /Nr\. 9a/);
+  assert.equal(assessNewRFOverview(open, r410a).cls, 'warn');
+  assert.equal(assessNewRF(open, { ...r410a, gwp: 749.99 }).cls, 'ok');
+  assert.equal(assessNewRF(open, { ...r410a, group: 'annex2' }).cls, 'ok');
+  // Ein bereits greifendes Verbot wird nicht abgeschwächt.
+  assert.equal(assessNewRF(monoRule({ monoSplit: null, year: 2029 }), r410a).cls, 'bad');
+  assert.equal(monoRule({ monoSplit: false }).monoSplitOpen, false);
+  assert.equal(monoRule({ monoSplit: null, acType: 'self' }).monoSplitOpen, false);
+});
+
+test('exception hints follow device type, capacity band and dates of the regulations', () => {
+  const ids = over =>
+    findExceptionHints({ year: 2027, system: 'chiller', power: 10, ...over }, legalSources.exceptions)
+      .map(hint => hint.exception.id)
+      .sort();
+  assert.deepEqual(ids(), ['machineTools', 'medicalChillers']);
+  assert.deepEqual(ids({ year: 2029 }), ['machineTools']);
+  assert.deepEqual(ids({ year: 2026 }), []);
+  assert.deepEqual(ids({ year: 2031 }), []);
+  assert.deepEqual(ids({ power: 12.01 }), []);
+  const self = over => ids({ system: 'ac', acType: 'self', ...over });
+  assert.deepEqual(self({ power: 10 }), ['indoorHeatPumps', 'laundry']);
+  assert.deepEqual(self({ power: 20 }), ['laundry']);
+  assert.deepEqual(self({ power: 20.01 }), ['indoorHeatPumps', 'laundry']);
+  assert.deepEqual(self({ power: 50.01 }), []);
+  assert.deepEqual(self({ power: 10, year: 2029 }), []);
+  assert.deepEqual(self({ power: 11, year: 2030 }), ['laundry']);
+  const split = splitKind => ids({ system: 'ac', acType: 'split', splitKind });
+  assert.deepEqual(split('airwater'), ['indoorHeatPumps']);
+  assert.deepEqual(split('airair'), []);
+  const fridge = (year, refType = 'self') => ids({ system: 'refrigeration', refType, year, power: 0 });
+  assert.deepEqual(fridge(2026), ['blood', 'cryogenic', 'foodService', 'laboratory']);
+  assert.deepEqual(fridge(2027), ['cryogenic', 'laboratory']);
+  assert.deepEqual(fridge(2027, 'field'), []);
 });
