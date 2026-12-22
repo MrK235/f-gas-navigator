@@ -380,6 +380,15 @@ main {
   color: var(--muted);
   font-size: 13px;
 }
+.version-warning {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--badline);
+  border-left: 5px solid var(--bad);
+  border-radius: 10px;
+  background: var(--badbg);
+  color: var(--bad);
+}
 .status-legend {
   margin: 18px 4px 0;
   font-size: 12px;
@@ -718,6 +727,21 @@ summary:focus-visible {
 }
 .core p:last-child {
   margin-bottom: 0;
+}
+.hint-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 9px;
+  font-size: 13px;
+}
+.core .hint-option {
+  margin: 9px 0 0;
+  font-size: 13px;
+}
+.hint-list span {
+  display: block;
 }
 .timeline {
   display: grid;

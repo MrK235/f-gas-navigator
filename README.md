@@ -38,7 +38,7 @@ npm run sync
 npm run build:standalone
 ```
 
-`npm run sync` schreibt Version und Logikstand in `index.html`, den Cache-Namen in `service-worker.js` und erzeugt `js/legal-data.js` (die App liest die Rechtsquellen daraus, damit sie auch beim Öffnen per Doppelklick funktionieren). `npm test` schlägt fehl, wenn eines davon oder die Standalone-Datei veraltet ist.
+`npm run sync` schreibt Version und Logikstand in `index.html` (auch als `?v=…` an Skripte und Styles), die Version in `js/rules.js` und `service-worker.js` und erzeugt `js/legal-data.js` (die App liest die Rechtsquellen daraus, damit sie auch beim Öffnen per Doppelklick funktionieren). `npm test` schlägt fehl, wenn eines davon oder die Standalone-Datei veraltet ist.
 
 ## Formatierung
 
@@ -51,7 +51,7 @@ npm run format:check  # prüfen (läuft auch in CI)
 
 ## Bedienung
 
-- **Link kopieren** teilt die aktuelle Prüfung samt allen Eingaben (z. B. `#leak?rf=R404A&charge=12`). Beim Öffnen des Links wird der Zustand wiederhergestellt; ohne Link startet jede Sitzung frisch.
+- **Link kopieren** teilt die aktuelle Prüfung samt allen Eingaben (z. B. `#leak?rf=R404A&charge=12&det=no&herm=0&res=0`). Auch Standardwerte und das Jahr stehen im Link, damit er später dasselbe Ergebnis zeigt. Fehlende Werte werden auf den Standard gesetzt; ohne Link startet jede Sitzung frisch.
 - **Ergebnis als PDF** erzeugt ein Protokoll mit Logo, Datum, App-Version, Logikstand, allen Eingaben, aufgeklappten Rechtsgrundlagen und dem Haftungshinweis.
 - Fehlermeldungen erscheinen erst beim Verlassen eines Feldes; während der Eingabe bleibt das letzte gültige Ergebnis stehen.
 
@@ -61,11 +61,23 @@ npm run format:check  # prüfen (läuft auch in CI)
 
 Die Quellenprüfung verfolgt die Verordnung (EU) 2024/573 und die dokumentierten Ausnahmeakte. Neue Änderungs-, Berichtigungs- oder Durchführungsakte werden als Prüfhinweis in `data/legal-monitor.json` festgehalten. Der Prüfstatus wird nicht mehr in der App angezeigt; Verordnung und Logikstand stehen in der Kopfzeile.
 
-Die Quellenprüfung ändert Grenzwerte absichtlich nicht automatisch. Nach fachlicher Prüfung werden Regelcode und Rechtsquellen aktualisiert und die geprüfte CELEX-Nummer in `reviewedDocuments` in `data/legal-monitor.json` aufgenommen. `data/legal-sources.json` ist das zentrale Register für Rechtsgrundlagen, Ausnahmeakte und Wartungsstand.
+Die Quellenprüfung ändert Grenzwerte absichtlich nicht automatisch. Gemeldet wird jeder verknüpfte Akt, für den in `reviewedDocuments` in `data/legal-monitor.json` keine Entscheidung steht, unabhängig von seinem Datum. Nach fachlicher Prüfung werden Regelcode und Rechtsquellen aktualisiert und der Akt dort mit `celex`, `relevant` und kurzer Begründung (`reason`) eingetragen. Neue Ausnahmeakte gehören zusätzlich in `trackedDocuments`. `data/legal-sources.json` ist das zentrale Register für Rechtsgrundlagen, Ausnahmeakte und Wartungsstand.
 
 ### Gezielte Rechtsprüfung 19.12.2026
 
 Der Beschluss (EU) 2026/2702 ist als Ausfuhr-Einzelfallgenehmigung nach Art. 22 Abs. 4 im Rechtsregister dokumentiert, nicht als berechnungsrelevante Ausnahme vom Inverkehrbringen. Die fachliche Prüfung umfasste den amtlichen englischen Volltext einschließlich Anhang (rechtsverbindlich ist nur die französische Fassung) sowie Anhang IV Nr. 9a. Daraus folgt keine neue GWP-Grenze. Zusätzlich wird die eigenständig geltende Mono-Split-Grenze nach Nr. 9a nicht mehr von der allgemeinen Sicherheitsausnahme abgeschwächt. Der Logikstand kennzeichnet diese gezielte Aktualisierung und keine vollständige Neubewertung aller Rechtsakte.
+
+### Gezielte Rechtsprüfung 22.12.2026 (Version 1.2.2)
+
+Grundlage ist der Abgleich mit den amtlichen deutschen Texten (siehe `docs/REVIEW-2026-12-22.md`). Eine Bestätigung durch eine fachkundige Person steht aus. Es handelt sich weiterhin nicht um eine vollständige Neubewertung.
+
+- Die Ausnahme für Druckluft-Kältetrockner (VO (EU) 2026/1975) gilt auch für in sich geschlossene Klimageräte bis 50 kW.
+- Weitere acht Ausnahmeverordnungen erscheinen als Hinweis, sobald Technik, Leistung und Jahr passen. Sie ändern das Ergebnis nicht. Die Fälle stehen als `cases` in `data/legal-sources.json` (`above` exklusiv, `upTo` inklusiv, in kW).
+- Bei Split-Anlagen wird die Bauart abgefragt. Ohne Angabe gilt ein Anhang-I-Kältemittel mit GWP ≥750 als „gesondert prüfen“ (Anhang IV Nr. 9a).
+
+## Aktualisierung der App
+
+Der Service Worker liefert Oberfläche und Regeln immer aus dem Cache **einer** Version. Eine neue Version wird im Hintergrund geladen und erst mit „Jetzt aktualisieren“ aktiv. Die Kopfzeile zeigt die Version der geladenen Regeln; passen Dateien nicht zusammen, erscheint eine Warnung.
 
 ## GitHub Pages
 

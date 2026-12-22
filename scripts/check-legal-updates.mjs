@@ -24,8 +24,12 @@ SELECT DISTINCT ?actId ?date ?title WHERE {
 } LIMIT 500`;
 }
 
+/**
+ * Jeder verknüpfte Akt ohne dokumentierte Entscheidung in `reviewedDocuments` wird gemeldet.
+ * Bewusst ohne Datumsfilter: Das Aktdatum liegt vor der Veröffentlichung, ein Stichtag würde Akte dauerhaft ausblenden.
+ */
 export function collectPendingActs(bindings, monitor) {
-  const reviewed = new Set(monitor.reviewedDocuments ?? []);
+  const reviewed = new Set((monitor.reviewedDocuments ?? []).map(item => item.celex));
   const existing = new Map(
     (monitor.pendingReview ?? []).filter(item => !reviewed.has(item.celex)).map(item => [item.celex, item])
   );
@@ -33,7 +37,7 @@ export function collectPendingActs(bindings, monitor) {
     const rawId = row.actId?.value ?? '';
     const celex = rawId.match(/\d{5}[A-Z]\d{4}(?:R\(\d{2}\))?/)?.[0] ?? '';
     const date = row.date?.value?.slice(0, 10) ?? '';
-    if (!celex || reviewed.has(celex) || (date && date < monitor.monitorFrom)) continue;
+    if (!celex || reviewed.has(celex)) continue;
     existing.set(celex, {
       celex,
       title: row.title?.value ?? `EU-Rechtsakt ${celex}`,

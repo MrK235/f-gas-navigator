@@ -1,7 +1,7 @@
 // Single source of truth for release metadata:
 //   package.json            -> app version
 //   data/legal-sources.json -> legal register, "Logikstand" date
-// Generated / patched files: js/legal-data.js, index.html, service-worker.js
+// Generated / patched files: js/legal-data.js, js/rules.js, index.html, service-worker.js
 // Usage: node scripts/sync.mjs [--check]
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -12,9 +12,9 @@ const read = file => readFile(path.join(root, file), 'utf8');
 
 export const formatDate = iso => iso.split('-').reverse().join('.');
 
-export function renderLegalData(sources) {
+export function renderLegalData(sources, version) {
   const { legalBasis, references, exceptions } = sources;
-  const data = { legalBasis, references, exceptions };
+  const data = { appVersion: version, legalBasis, references, exceptions };
   return (
     `// GENERATED from data/legal-sources.json by scripts/sync.mjs – do not edit by hand.\n` +
     `globalThis.FGasLegal = Object.freeze(${JSON.stringify(data, null, 2)});\n`
@@ -30,11 +30,16 @@ export function patchIndex(html, version, logicDate) {
   html = replaceOnce(html, /(<meta name="app-version" content=")[^"]*(")/, `$1${version}$2`, 'meta app-version');
   html = replaceOnce(html, /(<span id="app-version-label">)[^<]*(<\/span>)/, `$1${version}$2`, 'app-version-label');
   html = replaceOnce(html, /(<span id="logic-date">)[^<]*(<\/span>)/, `$1${formatDate(logicDate)}$2`, 'logic-date');
+  html = html.replace(/("\.\/(?:css|js)\/[\w-]+\.(?:css|js))(?:\?v=[^"]*)?"/g, `$1?v=${version}"`);
   return html;
 }
 
 export function patchServiceWorker(source, version) {
-  return replaceOnce(source, /(const CACHE_NAME = 'melzer-f-gas-navigator-v)[^']*(')/, `$1${version}$2`, 'CACHE_NAME');
+  return replaceOnce(source, /(const VERSION = ')[^']*(')/, `$1${version}$2`, 'VERSION');
+}
+
+export function patchRules(source, version) {
+  return replaceOnce(source, /(const RULES_VERSION = ')[^']*(')/, `$1${version}$2`, 'RULES_VERSION');
 }
 
 export async function computeTargets() {
@@ -43,7 +48,8 @@ export async function computeTargets() {
   const version = pkg.version;
   const logicDate = sources.legalBasis.reviewedAt;
   return {
-    'js/legal-data.js': renderLegalData(sources),
+    'js/legal-data.js': renderLegalData(sources, version),
+    'js/rules.js': patchRules(await read('js/rules.js'), version),
     'index.html': patchIndex(await read('index.html'), version, logicDate),
     'service-worker.js': patchServiceWorker(await read('service-worker.js'), version)
   };

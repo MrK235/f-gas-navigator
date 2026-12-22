@@ -7,7 +7,8 @@ export const standaloneOutput = path.join(root, 'MELZER f-gas-navigator-standalo
 
 /** Erzeugt die Einzeldatei als String (ohne zu schreiben, damit Tests sie vergleichen können). */
 export async function renderStandalone() {
-  let html = await readFile(path.join(root, 'index.html'), 'utf8');
+  // Versionsangaben an den Dateinamen (?v=…) sind nur für die Web-Fassung nötig.
+  let html = (await readFile(path.join(root, 'index.html'), 'utf8')).replace(/\?v=[^"]*"/g, '"');
   const replaceRequired = (oldText, newText) => {
     if (!html.includes(oldText)) throw new Error(`Standalone-Vorlage fehlt: ${oldText}`);
     html = html.replaceAll(oldText, () => newText);

@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-title" content="F-Gase" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="application-name" content="MELZER F-Gase Navigator" />
-    <meta name="app-version" content="1.2.1" />
+    <meta name="app-version" content="1.2.2" />
     <script>
 (() => {
   try {
@@ -413,6 +413,15 @@ main {
   color: var(--muted);
   font-size: 13px;
 }
+.version-warning {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--badline);
+  border-left: 5px solid var(--bad);
+  border-radius: 10px;
+  background: var(--badbg);
+  color: var(--bad);
+}
 .status-legend {
   margin: 18px 4px 0;
   font-size: 12px;
@@ -751,6 +760,21 @@ summary:focus-visible {
 }
 .core p:last-child {
   margin-bottom: 0;
+}
+.hint-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 9px;
+  font-size: 13px;
+}
+.core .hint-option {
+  margin: 9px 0 0;
+  font-size: 13px;
+}
+.hint-list span {
+  display: block;
 }
 .timeline {
   display: grid;
@@ -1523,8 +1547,8 @@ html[data-theme='dark'] .pwa-install:hover {
             <span id="theme-label">Auto</span>
           </button>
           <div class="version">
-            VO (EU) 2024/573 · Logikstand <span id="logic-date">19.12.2026</span> · App
-            <span id="app-version-label">1.2.1</span>
+            VO (EU) 2024/573 · Logikstand <span id="logic-date">22.12.2026</span> · App
+            <span id="app-version-label">1.2.2</span>
           </div>
         </div>
       </div>
@@ -1545,6 +1569,10 @@ html[data-theme='dark'] .pwa-install:hover {
     </section>
 
     <main>
+      <p class="version-warning" id="version-warning" role="alert" hidden>
+        <b>App nicht vollständig aktualisiert.</b> Oberfläche und Regeln stammen aus verschiedenen Versionen. Bitte die
+        Seite neu laden und Ergebnisse bis dahin nicht verwenden.
+      </p>
       <nav class="routes" aria-label="Prüfart">
         <div class="route-list" role="tablist" aria-label="Prüfart wählen">
           <button
@@ -1858,6 +1886,20 @@ html[data-theme='dark'] .pwa-install:hover {
               </select>
             </div>
 
+            <div class="field hidden" id="n-monosplit-wrap">
+              <label class="flabel" for="n-monosplit">Bauart der Split-Anlage</label>
+              <select id="n-monosplit" aria-describedby="n-monosplit-hint">
+                <option value="unknown" selected>Bitte wählen …</option>
+                <option value="1">Mono-Split, unter 3 kg Füllmenge</option>
+                <option value="ab3">Mono-Split, ab 3 kg Füllmenge</option>
+                <option value="multi">Multi-Split / VRF</option>
+              </select>
+              <div class="small" id="n-monosplit-hint">
+                Mono-Split: ein Außengerät mit einem Innengerät. Unter 3 kg Anhang-I-F-Gas gilt seit 2025 GWP &lt;750;
+                für Nr. 9a gibt es keine Sicherheitsausnahme.
+              </div>
+            </div>
+
             <div class="field hidden" id="n-power-wrap">
               <label class="flabel" for="n-power">Nennleistung in kW</label>
               <input
@@ -1939,13 +1981,6 @@ html[data-theme='dark'] .pwa-install:hover {
                     <span>Relevant für bestimmte 2.500er-Verbote.</span>
                   </span>
                 </label>
-                <label class="check hidden" id="n-monosplit-wrap">
-                  <input id="n-monosplit" type="checkbox" />
-                  <span>
-                    <b>Mono-Split mit &lt;3 kg Anhang-I-F-Gas</b>
-                    <span>Seit 2025 zusätzlich GWP &lt;750; für Nr. 9a gibt es keine Sicherheitsausnahme.</span>
-                  </span>
-                </label>
                 <label class="check hidden" id="n-card-wrap">
                   <input id="n-card" type="checkbox" />
                   <span>
@@ -2022,6 +2057,10 @@ html[data-theme='dark'] .pwa-install:hover {
     </div>
     <script>
 (() => {
+  // Wird von scripts/sync.mjs gesetzt (Quelle: package.json). Die Kopfzeile zeigt diesen Wert,
+  // damit immer die Version der tatsächlich rechnenden Regeln sichtbar ist.
+  const RULES_VERSION = '1.2.2';
+
   const fmt = value => new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 }).format(value);
 
   /** Returns the Article 5 interval plan for F-gases and Annex II group 1 gases. */
@@ -2117,13 +2156,51 @@ html[data-theme='dark'] .pwa-install:hover {
     };
   }
 
-  const isCardExceptionEligible = ({ year, system, power }) =>
-    system === 'chiller' && year >= 2027 && year <= 2030 && power > 0 && power <= 12;
+  /** VO (EU) 2026/1975 Art. 1: Chiller ≤12 kW (Abs. 1), in sich geschlossene Klimageräte ≤12 kW (Abs. 2) und ≤50 kW (Abs. 3). */
+  const isCardExceptionEligible = ({ year, system, acType, power }) =>
+    year >= 2027 &&
+    year <= 2030 &&
+    power > 0 &&
+    ((system === 'chiller' && power <= 12) || (system === 'ac' && acType === 'self' && power <= 50));
 
   const isSemiconductorExceptionEligible = ({ year, system, power, below50 }) =>
     system === 'chiller' && year >= 2027 && year <= 2029 && power > 0 && (power <= 12 || (power > 12 && below50));
 
+  /**
+   * Befristete Ausnahmen, die für die Anlage in Frage kommen (nur Hinweis, keine Wirkung auf das Ergebnis).
+   * Die Fälle stehen als Daten in data/legal-sources.json: `above` ist exklusiv, `upTo` inklusiv (kW).
+   */
+  function findExceptionHints({ year, system, refType, acType, splitKind, power = 0 }, exceptions) {
+    const hints = [];
+    for (const exception of exceptions) {
+      for (const c of exception.cases ?? []) {
+        const until = c.until ?? exception.appliesUntil;
+        if (year < Number(exception.appliesFrom.slice(0, 4)) || year > Number(until.slice(0, 4))) continue;
+        if (c.system !== system) continue;
+        if (c.refType && c.refType !== refType) continue;
+        if (c.acType && c.acType !== acType) continue;
+        if (c.splitKind && c.splitKind !== splitKind) continue;
+        if (c.above !== undefined && !(power > c.above)) continue;
+        if (c.upTo !== undefined && !(power <= c.upTo)) continue;
+        hints.push({ exception, condition: c.condition, until });
+      }
+    }
+    return hints;
+  }
+
   function assessNewRF(rule, r) {
+    const result = assessNewRFBase(rule, r);
+    // Ohne Angabe der Bauart darf ein von Nr. 9a möglicherweise verbotenes Gerät nicht als zulässig erscheinen.
+    if (rule.monoSplitOpen && r?.group === 'annex1' && r.gwp >= 750 && result.cls !== 'bad')
+      return {
+        cls: 'warn',
+        label: 'gesondert prüfen',
+        reason: `Bitte die Bauart der Split-Anlage angeben: Mono-Split mit weniger als 3 kg Anhang-I-F-Gas ist seit 2025 mit GWP ≥750 verboten (Anhang IV Nr. 9a). ${r.name} hat GWP ${fmt(r.gwp)}.`
+      };
+    return result;
+  }
+
+  function assessNewRFBase(rule, r) {
     if (!r || r.id === 'open') return { cls: 'info', label: 'nicht gewählt', reason: 'Kein Kältemittel ausgewählt.' };
     if (r.group === 'natural')
       return {
@@ -2232,7 +2309,10 @@ html[data-theme='dark'] .pwa-install:hover {
     { year = /^\d{4}$/.test(when) ? Number(when) : null, limit = null, noFgas = false } = {}
   ) => ({ when, year, text, limit, noFgas });
 
-  /** Annex IV decision logic for new equipment (previously inside the UI layer). */
+  /**
+   * Annex IV decision logic for new equipment (previously inside the UI layer).
+   * `monoSplit`: true = Mono-Split <3 kg, false = andere Split-Anlage, null = noch nicht angegeben.
+   */
   function getNewEquipmentRule({
     year,
     system,
@@ -2262,7 +2342,8 @@ html[data-theme='dark'] .pwa-install:hover {
       exception: false,
       onlyAnnex1: false,
       hfcOnly: false,
-      monoSplitRestriction: false
+      monoSplitRestriction: false,
+      monoSplitOpen: false
     };
     if (system === 'refrigeration') {
       if (refType === 'self') {
@@ -2403,6 +2484,10 @@ html[data-theme='dark'] .pwa-install:hover {
             rule.onlyAnnex1 = true;
             rule.tag = 'Mono-Split: GWP <750';
           }
+        } else if (monoSplit === null && y >= 2025) {
+          rule.monoSplitOpen = true;
+          rule.timeline.unshift(step('2025', 'Nur Mono-Split <3 kg Anhang I: GWP <750', { limit: 750 }));
+          if (!rule.noFgas && rule.limit === null) rule.tag = 'abhängig von der Bauart (Nr. 9a)';
         }
       }
     } else {
@@ -2412,7 +2497,7 @@ html[data-theme='dark'] .pwa-install:hover {
     rule.system = system;
     rule.below50 = below50;
     rule.safety = safety;
-    rule.cardException = !!card && isCardExceptionEligible({ year: y, system, power: p });
+    rule.cardException = !!card && isCardExceptionEligible({ year: y, system, acType, power: p });
     rule.semiconductorException =
       !!semiconductor && isSemiconductorExceptionEligible({ year: y, system, power: p, below50 });
     return rule;
@@ -2441,10 +2526,12 @@ html[data-theme='dark'] .pwa-install:hover {
   }
 
   globalThis.FGasRules = Object.freeze({
+    RULES_VERSION,
     getLeakInspectionPlan,
     assessServiceRF,
     isCardExceptionEligible,
     isSemiconductorExceptionEligible,
+    findExceptionHints,
     assessNewRF,
     getNewEquipmentRule,
     assessNewRFOverview,
@@ -2457,6 +2544,7 @@ html[data-theme='dark'] .pwa-install:hover {
     <script>
 // GENERATED from data/legal-sources.json by scripts/sync.mjs – do not edit by hand.
 globalThis.FGasLegal = Object.freeze({
+  "appVersion": "1.2.2",
   "legalBasis": {
     "title": "Verordnung (EU) 2024/573 über fluorierte Treibhausgase",
     "celex": "32024R0573",
@@ -2465,7 +2553,7 @@ globalThis.FGasLegal = Object.freeze({
     "pdfPages": 67,
     "consolidatedUrl": "https://eur-lex.europa.eu/legal-content/DE/ALL/?uri=CELEX%3A02024R0573-20240220",
     "commissionUrl": "https://climate.ec.europa.eu/areas-action/fluorinated-greenhouse-gases_en",
-    "reviewedAt": "2026-12-19"
+    "reviewedAt": "2026-12-22"
   },
   "references": {
     "leakArt5": {
@@ -2543,6 +2631,166 @@ globalThis.FGasLegal = Object.freeze({
       "appliesUntil": "2030-12-31",
       "label": "Sonderausnahme Druckluft-Kältetrockner – VO (EU) 2026/1975",
       "meta": "Nur CARDs · 01.01.2027–31.12.2030"
+    },
+    {
+      "id": "machineTools",
+      "title": "Chiller in Werkzeugmaschinen",
+      "celex": "32026R2485",
+      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32026R2485",
+      "pdfUrl": "https://eur-lex.europa.eu/legal-content/DE/TXT/PDF/?uri=CELEX%3A32026R2485",
+      "appliesFrom": "2027-01-01",
+      "appliesUntil": "2030-12-31",
+      "label": "Chiller in Werkzeugmaschinen – VO (EU) 2026/2485",
+      "cases": [
+        {
+          "system": "chiller",
+          "upTo": 12,
+          "condition": "Speziell für (Rück-)Kühlung und Temperaturregelung konzipiert und in Werkzeugmaschinen für die Materialverarbeitung integriert, bis 12 kW."
+        }
+      ]
+    },
+    {
+      "id": "indoorHeatPumps",
+      "title": "Innen aufgestellte Monoblock-Wärmepumpen",
+      "celex": "32026R2486",
+      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32026R2486",
+      "pdfUrl": "https://eur-lex.europa.eu/legal-content/DE/TXT/PDF/?uri=CELEX%3A32026R2486",
+      "appliesFrom": "2027-01-01",
+      "appliesUntil": "2027-12-31",
+      "label": "Innen aufgestellte Monoblock-Wärmepumpen – VO (EU) 2026/2486",
+      "cases": [
+        {
+          "system": "ac",
+          "acType": "self",
+          "above": 20,
+          "upTo": 50,
+          "condition": "Sole/Wasser- oder Wasser/Wasser-Monoblock-Wärmepumpe für die Innenaufstellung, über 20 bis 50 kW."
+        },
+        {
+          "system": "ac",
+          "acType": "self",
+          "upTo": 12,
+          "condition": "Luft/Wasser-Monoblock-Wärmepumpe für die Innenaufstellung mit Zweikanal-Außenluftzufuhr, bis 12 kW. Zweikanal-Geräte gelten rechtlich als Split-System (Fußnote 1 zu Anhang IV Nr. 9)."
+        },
+        {
+          "system": "ac",
+          "acType": "split",
+          "splitKind": "airwater",
+          "upTo": 12,
+          "condition": "Luft/Wasser-Monoblock-Wärmepumpe für die Innenaufstellung mit Zweikanal-Außenluftzufuhr, bis 12 kW."
+        }
+      ]
+    },
+    {
+      "id": "medicalChillers",
+      "title": "Medizinische Chiller",
+      "celex": "32026R2491",
+      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32026R2491",
+      "pdfUrl": "https://eur-lex.europa.eu/legal-content/DE/TXT/PDF/?uri=CELEX%3A32026R2491",
+      "appliesFrom": "2027-01-01",
+      "appliesUntil": "2028-12-31",
+      "label": "Medizinische Chiller – VO (EU) 2026/2491",
+      "cases": [
+        {
+          "system": "chiller",
+          "upTo": 12,
+          "condition": "Zur genauen Thermoregulierung bei intensivmedizinischen und lebenserhaltenden Verfahren, bis 12 kW."
+        }
+      ]
+    },
+    {
+      "id": "laundry",
+      "title": "Gewerbliche Wäschereigeräte mit Wärmepumpe",
+      "celex": "32026R2520",
+      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32026R2520",
+      "pdfUrl": "https://eur-lex.europa.eu/legal-content/DE/TXT/PDF/?uri=CELEX%3A32026R2520",
+      "appliesFrom": "2027-01-01",
+      "appliesUntil": "2030-12-31",
+      "label": "Gewerbliche Wäschereigeräte mit Wärmepumpe – VO (EU) 2026/2520",
+      "cases": [
+        {
+          "system": "ac",
+          "acType": "self",
+          "upTo": 10,
+          "until": "2028-12-31",
+          "condition": "Gewerbliche Wäschetrockner bis 10 kW, ausgelegt für Dauerbetrieb über den ganzen Tag und Trocknungszyklen von höchstens einer Stunde."
+        },
+        {
+          "system": "ac",
+          "acType": "self",
+          "above": 10,
+          "upTo": 50,
+          "condition": "Gewerbliche Wäschetrockner über 10 bis 50 kW sowie gewerbliche Waschtrockner über 10 bis 50 kW mit 15 bis 40 kg Waschkapazität."
+        }
+      ]
+    },
+    {
+      "id": "laboratory",
+      "title": "Umweltsimulation und Laborgeräte",
+      "celex": "32024R2729",
+      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32024R2729",
+      "pdfUrl": "https://eur-lex.europa.eu/legal-content/DE/TXT/PDF/?uri=CELEX%3A32024R2729",
+      "appliesFrom": "2025-01-01",
+      "appliesUntil": "2028-12-31",
+      "label": "Umweltsimulation und Laborgeräte – VO (EU) 2024/2729",
+      "cases": [
+        {
+          "system": "refrigeration",
+          "refType": "self",
+          "condition": "Umweltsimulation mit Prüfkammer für Anwendungen unter −50 °C, Labor-Sprüh- oder Gefriertrocknung, Laborzentrifugen."
+        }
+      ]
+    },
+    {
+      "id": "cryogenic",
+      "title": "Mechanische kryogene Gefriergeräte",
+      "celex": "32024R3120",
+      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32024R3120",
+      "pdfUrl": "https://eur-lex.europa.eu/legal-content/DE/TXT/PDF/?uri=CELEX%3A32024R3120",
+      "appliesFrom": "2025-01-01",
+      "appliesUntil": "2028-12-31",
+      "label": "Mechanische kryogene Gefriergeräte – VO (EU) 2024/3120",
+      "cases": [
+        {
+          "system": "refrigeration",
+          "refType": "self",
+          "condition": "Mechanische kryogene Gefriergeräte (−150 °C)."
+        }
+      ]
+    },
+    {
+      "id": "blood",
+      "title": "Bluttransport und Blutplasma",
+      "celex": "32024R3122",
+      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32024R3122",
+      "pdfUrl": "https://eur-lex.europa.eu/legal-content/DE/TXT/PDF/?uri=CELEX%3A32024R3122",
+      "appliesFrom": "2025-01-01",
+      "appliesUntil": "2026-12-31",
+      "label": "Bluttransport und Blutplasma – VO (EU) 2024/3122",
+      "cases": [
+        {
+          "system": "refrigeration",
+          "refType": "self",
+          "condition": "Bluttransportboxen und Blutplasma-Kontaktschockfroster."
+        }
+      ]
+    },
+    {
+      "id": "foodService",
+      "title": "Geräte für das Lebensmittelgewerbe",
+      "celex": "32025R0033",
+      "url": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32025R0033",
+      "pdfUrl": "https://eur-lex.europa.eu/legal-content/DE/TXT/PDF/?uri=CELEX%3A32025R0033",
+      "appliesFrom": "2025-01-01",
+      "appliesUntil": "2026-06-30",
+      "label": "Geräte für das Lebensmittelgewerbe – VO (EU) 2025/33",
+      "cases": [
+        {
+          "system": "refrigeration",
+          "refType": "self",
+          "condition": "Bestimmte Schnellkühler/-froster, Speiseeisbereiter, Eismaschinen, Speisentransportwagen, Gärschränke, Slush- und Softeismaschinen; Leistungsgrenzen siehe Verordnung."
+        }
+      ]
     }
   ]
 });
@@ -2552,8 +2800,17 @@ globalThis.FGasLegal = Object.freeze({
 (() => {
   'use strict';
 
-  const { assessNewRF, assessNewRFOverview, assessServiceRF, getLeakInspectionPlan, getNewEquipmentRule } =
-    globalThis.FGasRules;
+  const {
+    RULES_VERSION,
+    assessNewRF,
+    assessNewRFOverview,
+    assessServiceRF,
+    findExceptionHints,
+    isCardExceptionEligible,
+    isSemiconductorExceptionEligible,
+    getLeakInspectionPlan,
+    getNewEquipmentRule
+  } = globalThis.FGasRules;
   const LEGAL = globalThis.FGasLegal;
 
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -3045,7 +3302,6 @@ globalThis.FGasLegal = Object.freeze({
     const power = Number.isFinite(numberValue('n-power')) ? numberValue('n-power') : 0;
     const y = yearValue('n-year');
     const below50 = checked('n-below50');
-    const { isCardExceptionEligible, isSemiconductorExceptionEligible } = globalThis.FGasRules;
     const show = (id, visible) => $(id).classList.toggle('hidden', !visible);
     show('n-ref-type-wrap', sys === 'refrigeration');
     show('n-ac-type-wrap', sys === 'ac');
@@ -3054,9 +3310,15 @@ globalThis.FGasLegal = Object.freeze({
     show('n-split-kind-wrap', sys === 'ac' && acType === 'split' && power <= 12);
     show('n-monosplit-wrap', sys === 'ac' && acType === 'split');
     show('n-below50-wrap', sys !== 'ac');
-    show('n-card-wrap', isCardExceptionEligible({ year: y, system: sys, power }));
+    show('n-card-wrap', isCardExceptionEligible({ year: y, system: sys, acType, power }));
     show('n-semiconductor-wrap', isSemiconductorExceptionEligible({ year: y, system: sys, power, below50 }));
   }
+
+  /** true = Mono-Split <3 kg, false = andere Split-Anlage, null = noch nicht angegeben. */
+  const monoSplitValue = () => {
+    const value = val('n-monosplit');
+    return value === 'unknown' ? null : value === '1';
+  };
 
   function readNewRule() {
     return getNewEquipmentRule({
@@ -3067,7 +3329,7 @@ globalThis.FGasLegal = Object.freeze({
       power: Number.isFinite(numberValue('n-power')) ? numberValue('n-power') : 0,
       splitKind: val('n-split-kind'),
       cascade: radio('n-cascade') === 'yes',
-      monoSplit: checked('n-monosplit'),
+      monoSplit: monoSplitValue(),
       below50: checked('n-below50'),
       safety: checked('n-safety'),
       card: checked('n-card'),
@@ -3100,6 +3362,12 @@ globalThis.FGasLegal = Object.freeze({
       : rule.limit !== null
         ? `Die relevante GWP-Grenze ist kleiner als ${fmt(rule.limit)}${rule.onlyAnnex1 ? ' für die bezeichnete Anhang-I-Regel' : ''}.`
         : 'Für diese Anlagenkategorie greift im gewählten Jahr keine weitere allgemeine GWP-Obergrenze aus der ausgewerteten Anhang-IV-Zeile.';
+    if (!hasRF && rule.monoSplitOpen && rule.limit === null && !rule.noFgas) {
+      title = 'Bauart angeben';
+      cls = 'warn';
+      explain =
+        'Für Mono-Split mit weniger als 3 kg Anhang-I-F-Gas gilt seit 2025 GWP <750 (Nr. 9a). Für andere Split-Anlagen greift im gewählten Jahr keine GWP-Obergrenze.';
+    }
     let assessment = null;
     if (hasRF) {
       assessment = assessNewRF(rule, r);
@@ -3108,6 +3376,24 @@ globalThis.FGasLegal = Object.freeze({
       title = `${r.name}: ${assessment.label}`;
       explain = assessment.reason;
     }
+    // Nr. 9a kennt keine dieser Ausnahmen; bei zulässigen oder bereits gewählten Ausnahmen ist der Hinweis unnötig.
+    const query = {
+      year: rule.year,
+      system: sys,
+      refType: val('n-ref-type'),
+      acType: val('n-ac-type'),
+      splitKind: val('n-split-kind'),
+      power: rule.power
+    };
+    const showHints =
+      assessment?.cls !== 'ok' &&
+      !rule.cardException &&
+      !rule.semiconductorException &&
+      !(rule.monoSplitRestriction && hasRF && r.gwp >= 750);
+    const hints = showHints ? findExceptionHints(query, LEGAL.exceptions) : [];
+    const cardOption = showHints && isCardExceptionEligible(query);
+    const hasHints = hints.length > 0 || cardOption;
+    if (hasHints && assessment?.cls === 'bad') explain += ' Befristete Ausnahmen für bestimmte Geräte: siehe unten.';
 
     const factItems = [
       ['Anwendungsfall', rule.scope],
@@ -3135,6 +3421,20 @@ globalThis.FGasLegal = Object.freeze({
         h`<p><b>Ausnahme für Halbleiter-Chiller gewählt</b></p><p>Die Ausnahme gilt nur für bestimmte Chiller in der Halbleiterfertigung von 2027 bis 2029 und setzt die Kennzeichnung nach Artikel 12 voraus.</p>`
       );
     }
+    const hintNote = hasHints
+      ? core('warncore', [
+          h`<p><b>Befristete Ausnahmen für bestimmte Geräte</b></p>`,
+          hints.length
+            ? h`<p>Im Ergebnis nicht berücksichtigt. Trifft einer dieser Fälle zu, ist das Inverkehrbringen trotz der GWP-Grenze erlaubt, sofern das Gerät nach Art. 12 Abs. 2 gekennzeichnet ist:</p><ul class="hint-list">${hints.map(
+                hint =>
+                  h`<li><b>${hint.exception.title}</b> (bis ${formatIsoDate(hint.until)})<span>${hint.condition}</span><a href="${hint.exception.pdfUrl}" target="_blank" rel="noopener">${hint.exception.label.split(' – ').pop()}</a></li>`
+              )}</ul>`
+            : '',
+          cardOption
+            ? h`<p class="hint-option"><b>Druckluft-Kältetrockner?</b> Dafür gibt es eine eigene Option unter „Erweiterte Angaben / Ausnahmen“.</p>`
+            : ''
+        ])
+      : '';
     const timeline = core(
       '',
       h`<p><b>Relevante Stufen</b></p>${timelineHtml(rule.timeline.map(x => [x.when, x.text]))}`
@@ -3167,7 +3467,7 @@ globalThis.FGasLegal = Object.freeze({
               exceptionRef('card', 'Nur CARDs ≤12 kW')
             ]
           : val('n-ac-type') === 'self'
-            ? [legalRef('annexIVAcSelf'), exceptionRef('card', 'Nur self-contained CARDs')]
+            ? [legalRef('annexIVAcSelf'), exceptionRef('card', 'Nur self-contained CARDs ≤50 kW')]
             : [legalRef('annexIVAcSplit'), legalRef('exportArt22'), legalRef('exportHeatPumps20262702')];
 
     return {
@@ -3176,7 +3476,7 @@ globalThis.FGasLegal = Object.freeze({
         cls,
         title,
         explain,
-        body: raw(part([facts(factItems), rfCheck, ruleNote, exceptionNote, timeline, compare])),
+        body: raw(part([facts(factItems), rfCheck, hintNote, ruleNote, exceptionNote, timeline, compare])),
         details: sourcesBlock(detail, refs)
       }
     };
@@ -3477,14 +3777,6 @@ globalThis.FGasLegal = Object.freeze({
     if (els[0].type === 'checkbox') return els[0].checked ? '1' : '0';
     return els[0].value;
   }
-  function defaultField(spec) {
-    const els = fieldElements(spec);
-    if (els[0].type === 'radio') return els.find(e => e.defaultChecked)?.value ?? '';
-    if (els[0].type === 'checkbox') return els[0].defaultChecked ? '1' : '0';
-    if (els[0].tagName === 'SELECT')
-      return [...els[0].options].find(o => o.defaultSelected)?.value ?? els[0].options[0].value;
-    return els[0].defaultValue;
-  }
   function writeField(spec, value) {
     const els = fieldElements(spec);
     if (els[0].type === 'radio') {
@@ -3505,9 +3797,12 @@ globalThis.FGasLegal = Object.freeze({
 
   function buildHash() {
     const params = new URLSearchParams();
-    for (const [key, spec] of Object.entries(ROUTES[activeRoute].params)) {
-      const value = readField(spec);
-      if (value !== defaultField(spec)) params.set(key, value);
+    const { params: specs } = ROUTES[activeRoute];
+    const custom = readField(specs.rf) === 'custom';
+    for (const [key, spec] of Object.entries(specs)) {
+      // Alle Werte ausschreiben: Standardwerte (vor allem das aktuelle Jahr) können sich bis zum Öffnen ändern.
+      if ((key === 'gwp' || key === 'grp') && !custom) continue;
+      params.set(key, readField(spec));
     }
     const query = params.toString();
     return `#${activeRoute}${query ? `?${query}` : ''}`;
@@ -3525,28 +3820,35 @@ globalThis.FGasLegal = Object.freeze({
     }, 150);
   }
 
-  /** Wendet `#route?key=value&…` an. Gibt true zurück, wenn ein Hash ausgewertet wurde. */
+  /**
+   * Wendet `#route?key=value&…` an; nicht genannte Felder erhalten ihren Standardwert.
+   * Gibt true zurück, wenn ein Hash ausgewertet wurde.
+   */
   function applyHash() {
     const [name, query = ''] = location.hash.slice(1).split('?');
     if (!ROUTES[name]) return false;
     const params = new URLSearchParams(query);
+    resetInputs($(`ws-${name}`));
     for (const [key, spec] of Object.entries(ROUTES[name].params)) {
       if (params.has(key)) writeField(spec, params.get(key));
     }
     route(name);
     update(name, { commit: true });
+    // Links aus Versionen vor 1.2.2 enthalten das Jahr nicht, wenn es beim Versenden das aktuelle war.
+    if (query && ROUTES[name].params.year && !params.has('year'))
+      toast(`Link ohne Jahresangabe – gerechnet wird mit ${yearValue(ROUTES[name].params.year)}`, 6000);
     return true;
   }
 
   /* ------------------------------------------------------------------ *
    * Aktionen: PDF, Link, Zurücksetzen
    * ------------------------------------------------------------------ */
-  function toast(message) {
+  function toast(message, duration = 2400) {
     const t = $('toast');
     t.textContent = message;
     t.classList.add('show');
     clearTimeout(toast.timer);
-    toast.timer = setTimeout(() => t.classList.remove('show'), 2400);
+    toast.timer = setTimeout(() => t.classList.remove('show'), duration);
   }
 
   function inputLabel(el) {
@@ -3711,6 +4013,12 @@ globalThis.FGasLegal = Object.freeze({
   /* ------------------------------------------------------------------ *
    * Start
    * ------------------------------------------------------------------ */
+  // Kopfzeile und Protokoll zeigen die Version der geladenen Regeln, nicht die der HTML-Datei.
+  $('app-version-label').textContent = RULES_VERSION;
+  $('logic-date').textContent = formatIsoDate(LEGAL.legalBasis.reviewedAt);
+  const htmlVersion = document.querySelector('meta[name="app-version"]')?.content;
+  $('version-warning').hidden = RULES_VERSION === LEGAL.appVersion && RULES_VERSION === htmlVersion;
+
   fillSelect('l-rf', DEFAULT_RF.l, false);
   fillSelect('s-rf', DEFAULT_RF.s, false);
   fillSelect('n-rf', DEFAULT_RF.n, true);

@@ -1,21 +1,219 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "source": "EUR-Lex CELLAR SPARQL",
   "sourceUrl": "https://publications.europa.eu/webapi/rdf/sparql",
-  "monitorFrom": "2026-12-08",
   "lastCheckedAt": "2026-12-21T15:19:16.219Z",
   "lastSuccessfulCheckAt": "2026-12-21T15:19:16.219Z",
   "trackedDocuments": [
     "32024R0573",
     "32026R0286",
     "32026R1975",
-    "32026D2702"
+    "32026D2702",
+    "32026R2485",
+    "32026R2486",
+    "32026R2491",
+    "32026R2520",
+    "32024R2729",
+    "32024R3120",
+    "32024R3122",
+    "32025R0033"
   ],
   "reviewedDocuments": [
-    "32024R0573",
-    "32026R0286",
-    "32026R1975",
-    "32026D2702"
+    {
+      "celex": "32024R0573",
+      "relevant": true,
+      "reason": "Grundverordnung"
+    },
+    {
+      "celex": "32026R0286",
+      "relevant": true,
+      "reason": "Ausnahme Halbleiter-Chiller, eigene Option in der App"
+    },
+    {
+      "celex": "32026R1975",
+      "relevant": true,
+      "reason": "Ausnahme Druckluft-Kältetrockner, eigene Option in der App"
+    },
+    {
+      "celex": "32026D2702",
+      "relevant": true,
+      "reason": "Ausfuhrgenehmigung, nur als Rechtsquelle"
+    },
+    {
+      "celex": "32026R2485",
+      "relevant": true,
+      "reason": "Befristete Ausnahme nach Art. 11 Abs. 5, Hinweis in der App"
+    },
+    {
+      "celex": "32026R2486",
+      "relevant": true,
+      "reason": "Befristete Ausnahme nach Art. 11 Abs. 5, Hinweis in der App"
+    },
+    {
+      "celex": "32026R2491",
+      "relevant": true,
+      "reason": "Befristete Ausnahme nach Art. 11 Abs. 5, Hinweis in der App"
+    },
+    {
+      "celex": "32026R2520",
+      "relevant": true,
+      "reason": "Befristete Ausnahme nach Art. 11 Abs. 5, Hinweis in der App"
+    },
+    {
+      "celex": "32024R2729",
+      "relevant": true,
+      "reason": "Befristete Ausnahme nach Art. 11 Abs. 5, Hinweis in der App"
+    },
+    {
+      "celex": "32024R3120",
+      "relevant": true,
+      "reason": "Befristete Ausnahme nach Art. 11 Abs. 5, Hinweis in der App"
+    },
+    {
+      "celex": "32024R3122",
+      "relevant": true,
+      "reason": "Befristete Ausnahme nach Art. 11 Abs. 5, Hinweis in der App"
+    },
+    {
+      "celex": "32025R0033",
+      "relevant": true,
+      "reason": "Befristete Ausnahme nach Art. 11 Abs. 5, Hinweis in der App"
+    },
+    {
+      "celex": "32024R0573R(05)",
+      "relevant": true,
+      "reason": "Deutsche Berichtigung u. a. zu Anhang IV Nr. 7 d (GWP 750 oder mehr), berücksichtigt"
+    },
+    {
+      "celex": "32024R0573R(06)",
+      "relevant": true,
+      "reason": "Deutsche Berichtigung u. a. zu Art. 3 und Art. 13 Abs. 19, keine geänderten Grenzwerte"
+    },
+    {
+      "celex": "32024R0573R(03)",
+      "relevant": false,
+      "reason": "Deutsche Berichtigung nur zu Art. 12 Abs. 14 (Kennzeichnung von Behältern)"
+    },
+    {
+      "celex": "32024R0573R(07)",
+      "relevant": false,
+      "reason": "Deutsche Berichtigung nur zu Art. 22 Abs. 1 (Lizenz für Ein- und Ausfuhr)"
+    },
+    {
+      "celex": "32024R0573R(01)",
+      "relevant": false,
+      "reason": "Berichtigung nur der spanischen Fassung"
+    },
+    {
+      "celex": "32024R0573R(02)",
+      "relevant": false,
+      "reason": "Berichtigung nur der polnischen Fassung"
+    },
+    {
+      "celex": "32024R0573R(04)",
+      "relevant": false,
+      "reason": "Berichtigung nur der portugiesischen und spanischen Fassung"
+    },
+    {
+      "celex": "32024R0573R(08)",
+      "relevant": false,
+      "reason": "Berichtigung nur der irischen Fassung"
+    },
+    {
+      "celex": "32024R0573R(09)",
+      "relevant": false,
+      "reason": "Berichtigung nur der italienischen Fassung"
+    },
+    {
+      "celex": "32024R2174",
+      "relevant": false,
+      "reason": "Format der Kennzeichnungen, keine Grenzwerte (Titel gesichtet)"
+    },
+    {
+      "celex": "32025R1870",
+      "relevant": false,
+      "reason": "Berichtigung der polnischen Fassung von 2024/2174 (Titel gesichtet)"
+    },
+    {
+      "celex": "32026R1444",
+      "relevant": false,
+      "reason": "Aufhebung der VO (EG) 1497/2007 und 1516/2007 zu Dichtheitskontrollen, keine geänderten Intervalle"
+    },
+    {
+      "celex": "32024D2053",
+      "relevant": false,
+      "reason": "HFKW-Produktionsrechte (Titel gesichtet)"
+    },
+    {
+      "celex": "32024D2767",
+      "relevant": false,
+      "reason": "HFKW-Referenzwerte 2025–2026 (Titel gesichtet)"
+    },
+    {
+      "celex": "32025D0126",
+      "relevant": false,
+      "reason": "Berichtigung der HFKW-Referenzwerte (Titel gesichtet)"
+    },
+    {
+      "celex": "32026D1382",
+      "relevant": false,
+      "reason": "HFKW-Referenzwerte 2027–2029 (Titel gesichtet)"
+    },
+    {
+      "celex": "32024R2195",
+      "relevant": false,
+      "reason": "Berichtsformat nach Art. 26 (Titel gesichtet)"
+    },
+    {
+      "celex": "32024R2473",
+      "relevant": false,
+      "reason": "Registrierung im F-Gas-Portal (Titel gesichtet)"
+    },
+    {
+      "celex": "32025R2155",
+      "relevant": false,
+      "reason": "Konformitätserklärung und unabhängige Prüfer (Titel gesichtet)"
+    },
+    {
+      "celex": "32025R1907",
+      "relevant": false,
+      "reason": "Mitteilung der Zertifizierungsprogramme (Titel gesichtet)"
+    },
+    {
+      "celex": "32024R2215",
+      "relevant": false,
+      "reason": "Zertifizierung Kälte/Klima/WP, keine Grenzwerte (Titel gesichtet)"
+    },
+    {
+      "celex": "32026R2214",
+      "relevant": false,
+      "reason": "Sprachliche Berichtigung von 2024/2215 (Titel gesichtet)"
+    },
+    {
+      "celex": "32025R0623",
+      "relevant": false,
+      "reason": "Zertifizierung Lösungsmittel (Titel gesichtet)"
+    },
+    {
+      "celex": "32025R0625",
+      "relevant": false,
+      "reason": "Zertifizierung Brandschutz (Titel gesichtet)"
+    },
+    {
+      "celex": "32025R0627",
+      "relevant": false,
+      "reason": "Zertifizierung Schaltanlagen (Titel gesichtet)"
+    },
+    {
+      "celex": "32025R1893",
+      "relevant": false,
+      "reason": "Ausbildungsbescheinigungen mobile Einrichtungen (Titel gesichtet)"
+    },
+    {
+      "celex": "32025R0033R(01)",
+      "relevant": false,
+      "reason": "Berichtigung nur der polnischen Fassung"
+    }
   ],
   "pendingReview": []
 }

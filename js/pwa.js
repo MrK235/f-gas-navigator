@@ -113,6 +113,10 @@
             }
           });
         });
+        // Installierte Apps bleiben oft tagelang offen: beim Zurückkehren nach einer neuen Version suchen.
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') reg.update().catch(() => {});
+        });
       } catch (e) {
         console.warn('PWA Service Worker konnte nicht registriert werden.', e);
       }
