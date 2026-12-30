@@ -1,7 +1,7 @@
 (() => {
   // Wird von scripts/sync.mjs gesetzt (Quelle: package.json). Die Kopfzeile zeigt diesen Wert,
   // damit immer die Version der tatsächlich rechnenden Regeln sichtbar ist.
-  const RULES_VERSION = '1.2.2';
+  const RULES_VERSION = '1.2.3';
 
   const fmt = value => new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 }).format(value);
 

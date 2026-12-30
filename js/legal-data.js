@@ -1,6 +1,6 @@
 // GENERATED from data/legal-sources.json by scripts/sync.mjs – do not edit by hand.
 globalThis.FGasLegal = Object.freeze({
-  "appVersion": "1.2.2",
+  "appVersion": "1.2.3",
   "legalBasis": {
     "title": "Verordnung (EU) 2024/573 über fluorierte Treibhausgase",
     "celex": "32024R0573",
