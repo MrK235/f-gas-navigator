@@ -1227,10 +1227,8 @@ summary:focus-visible {
     padding: 0;
     max-width: none;
   }
+  /* Ausschließlich das frisch berechnete Druckergebnis anzeigen. */
   .workspace {
-    display: block;
-  }
-  .workspace[hidden] {
     display: none !important;
   }
   .panel {
@@ -1240,9 +1238,6 @@ summary:focus-visible {
   }
   .result {
     position: static;
-  }
-  .result-area.is-stale {
-    opacity: 1;
   }
   .resultbox,
   .core,

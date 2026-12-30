@@ -113,7 +113,7 @@
 
   const YEAR_MIN = 2025;
   const YEAR_MAX = 2045;
-  const DEFAULT_YEAR = Math.min(YEAR_MAX, Math.max(YEAR_MIN, new Date().getFullYear()));
+  const currentYear = () => Math.min(YEAR_MAX, Math.max(YEAR_MIN, new Date().getFullYear()));
 
   /** Zahlenfelder: Beschriftung für Fehlermeldungen und Grenzen. */
   const NUMBER_SPECS = {
@@ -221,7 +221,7 @@
   const numberValue = id => $(id).valueAsNumber;
   const yearValue = id => {
     const n = $(id).valueAsNumber;
-    return Number.isInteger(n) && n >= YEAR_MIN && n <= YEAR_MAX ? n : DEFAULT_YEAR;
+    return Number.isInteger(n) && n >= YEAR_MIN && n <= YEAR_MAX ? n : currentYear();
   };
 
   function collectErrors(ids) {
@@ -1091,8 +1091,12 @@
     return rows;
   }
 
-  let closedForPrint = [];
   function preparePrint() {
+    // Nicht das ggf. veraltete Bildschirm-Ergebnis drucken, sondern Eingaben
+    // und Ergebnis aus derselben aktuellen Berechnung übernehmen.
+    const cfg = ROUTES[activeRoute];
+    cfg.prepare();
+    const result = cfg.compute();
     const rows = collectInputs();
     $('print-inputs').innerHTML = rows
       .map(([label, value]) => h`<tr><th scope="row">${label}</th><td>${value}</td></tr>`.text)
@@ -1101,20 +1105,26 @@
     const stamp = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long', timeStyle: 'short' }).format(now);
     $('print-meta').textContent =
       `${ROUTES[activeRoute].title} · Erstellt am ${stamp} Uhr · App ${$('app-version-label').textContent} · VO (EU) 2024/573 · Logikstand ${$('logic-date').textContent}`;
-    const closed = [...$(ROUTES[activeRoute].container).querySelectorAll('details:not([open])')];
-    closedForPrint = [...new Set([...closedForPrint, ...closed])];
-    closed.forEach(d => {
+    const output = $('print-result');
+    const view = result.errors
+      ? {
+          cls: 'bad',
+          status: 'Eingaben ungültig',
+          title: 'Keine Bewertung möglich',
+          explain: 'Die aktuellen Eingaben sind ungültig. Es wird kein früheres Ergebnis ausgegeben.',
+          body: h`<ul>${Object.values(result.errors).map(message => h`<li>${message}</li>`)}</ul>`,
+          details: raw('')
+        }
+      : result.view;
+    output.innerHTML = resultHtml(view);
+    output.querySelectorAll('details').forEach(d => {
       d.open = true;
     });
+    return !result.errors;
   }
-  function restoreAfterPrint() {
-    closedForPrint.forEach(d => {
-      d.open = false;
-    });
-    closedForPrint = [];
-  }
+
+  // Auch Strg+P, Browser-Menü und Systemdruck müssen neu validieren.
   window.addEventListener('beforeprint', preparePrint);
-  window.addEventListener('afterprint', restoreAfterPrint);
 
   async function copyLink() {
     clearTimeout(hashTimer);
@@ -1139,7 +1149,7 @@
           0,
           [...el.options].findIndex(o => o.defaultSelected)
         );
-      else el.value = el.defaultValue;
+      else el.value = NUMBER_SPECS[el.id]?.year ? String(currentYear()) : el.defaultValue;
     });
     scope.querySelectorAll('details').forEach(d => {
       d.open = false;
@@ -1154,16 +1164,16 @@
     if (!button) return;
     const action = button.dataset.action;
     if (action === 'pdf') {
-      preparePrint();
-      toast('Im Druckdialog „Als PDF speichern“ wählen');
-      setTimeout(() => window.print(), 120);
+      if (!preparePrint()) {
+        update(activeRoute, { commit: true });
+        toast('PDF nicht erstellt – bitte ungültige Eingaben korrigieren');
+        return;
+      }
+      window.print();
     } else if (action === 'share') {
       copyLink();
     } else if (action === 'reset') {
       resetInputs($(`ws-${activeRoute}`));
-      ['s-year', 'n-year'].forEach(id => {
-        $(id).value = String(DEFAULT_YEAR);
-      });
       clearFieldErrors(activeRoute);
       update(activeRoute);
       toast('Eingaben zurückgesetzt');
@@ -1223,12 +1233,7 @@
   fillSelect('l-rf', DEFAULT_RF.l, false);
   fillSelect('s-rf', DEFAULT_RF.s, false);
   fillSelect('n-rf', DEFAULT_RF.n, true);
-  // Jahr-Standard ist das aktuelle Jahr (nicht fest im HTML).
-  ['s-year', 'n-year'].forEach(id => {
-    $(id).defaultValue = String(DEFAULT_YEAR);
-    $(id).value = String(DEFAULT_YEAR);
-  });
-
+  // resetInputs setzt das Jahr bei jedem Aufruf auf das aktuelle Kalenderjahr.
   // Browser-Formularwiederherstellung (z. B. Firefox) verwerfen: jede Sitzung startet frisch.
   resetInputs();
 

@@ -19,10 +19,11 @@ Dann `http://localhost:8080` öffnen. Das Serverskript nutzt Node.js-Bordmittel 
 ## Tests
 
 ```powershell
+npm ci
 npm test
 ```
 
-Die Testmatrix deckt Schwellenwechsel in Artikel 5, Ausnahmen für hermetische Anlagen, Service-Stichtage aus Artikel 13, die komplette Anhang-IV-Regelermittlung für Neuanlagen, Chiller-Ausnahmen, die Erkennung neuer Rechtsfundstellen, das Cache-Verhalten des Service Workers sowie Struktur- und Synchronitätsprüfungen (Version, Rechtsregister, Standalone-Datei) ab.
+Die Testmatrix deckt Schwellenwechsel in Artikel 5, Ausnahmen für hermetische Anlagen, Service-Stichtage aus Artikel 13, die komplette Anhang-IV-Regelermittlung für Neuanlagen, Chiller-Ausnahmen, die Erkennung neuer Rechtsfundstellen, das Cache-Verhalten des Service Workers sowie Struktur- und Synchronitätsprüfungen (Version, Rechtsregister, Standalone-Datei) ab. Die DOM-Regressionstests mit jsdom prüfen Druckvalidierung und Jahreswechsel sowohl in der PWA-Oberfläche als auch in der Standalone-Datei. jsdom ist nur eine Testabhängigkeit; die ausgelieferte App bleibt ohne Laufzeit-Abhängigkeiten.
 
 ## Version und Rechtsregister pflegen
 
@@ -52,7 +53,8 @@ npm run format:check  # prüfen (läuft auch in CI)
 ## Bedienung
 
 - **Link kopieren** teilt die aktuelle Prüfung samt allen Eingaben (z. B. `#leak?rf=R404A&charge=12&det=no&herm=0&res=0`). Auch Standardwerte und das Jahr stehen im Link, damit er später dasselbe Ergebnis zeigt. Fehlende Werte werden auf den Standard gesetzt; ohne Link startet jede Sitzung frisch.
-- **Ergebnis als PDF** erzeugt ein Protokoll mit Logo, Datum, App-Version, Logikstand, allen Eingaben, aufgeklappten Rechtsgrundlagen und dem Haftungshinweis.
+- **Ergebnis als PDF** erzeugt ein Protokoll mit Logo, Datum, App-Version, Logikstand, allen Eingaben, aufgeklappten Rechtsgrundlagen und dem Haftungshinweis. Ungültige Eingaben blockieren den PDF-Button; beim direkten Browserdruck steht dann ausdrücklich „Keine Bewertung möglich“ statt des früheren Ergebnisses.
+- **Zurücksetzen** setzt nur die aktive Prüfung zurück; das Standardjahr wird zum Zeitpunkt des Zurücksetzens ermittelt. Links mit explizitem Jahr behalten dieses Jahr.
 - Fehlermeldungen erscheinen erst beim Verlassen eines Feldes; während der Eingabe bleibt das letzte gültige Ergebnis stehen.
 
 ## Automatische Rechtsquellen-Prüfung
@@ -96,7 +98,7 @@ Alle App-Ressourcen verwenden relative URLs, damit der Projektpfad von GitHub Pa
 - `js/pwa.js` und `js/theme-init.js` – Installations-, Offline- und Theme-Verhalten
 - `data/` – Rechtsquellen und veröffentlichter Prüfstatus
 - `assets/logo.png`, `icons/` – Marken- und Installationsgrafiken
-- `tests/` – Node-Testmatrix ohne zusätzliche Pakete
+- `tests/` – Node-Testmatrix inkl. DOM-Regressionstests (jsdom, nur Entwicklung)
 - `scripts/sync.mjs` – hält Version, Logikstand und generierte Dateien synchron
 - `scripts/build-standalone.mjs`, `scripts/build-site.mjs` – Einzeldatei bzw. Pages-Artefakt
 - `scripts/check-legal-updates.mjs` – EUR-Lex CELLAR-Abfrage und Aktualisierung des Prüfstatus

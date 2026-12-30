@@ -1,5 +1,5 @@
 // VERSION wird von scripts/sync.mjs geschrieben (Quelle: package.json).
-const VERSION = '1.2.2';
+const VERSION = '1.2.3';
 const CACHE_PREFIX = 'melzer-f-gas-navigator-';
 const CACHE_NAME = `${CACHE_PREFIX}v${VERSION}`;
 // Skripte und Styles tragen die Version in der URL (wie in index.html): So kann eine index.html

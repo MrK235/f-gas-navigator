@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-title" content="F-Gase" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="application-name" content="MELZER F-Gase Navigator" />
-    <meta name="app-version" content="1.2.2" />
+    <meta name="app-version" content="1.2.3" />
     <script>
 (() => {
   try {
@@ -1260,10 +1260,8 @@ summary:focus-visible {
     padding: 0;
     max-width: none;
   }
+  /* Ausschließlich das frisch berechnete Druckergebnis anzeigen. */
   .workspace {
-    display: block;
-  }
-  .workspace[hidden] {
     display: none !important;
   }
   .panel {
@@ -1273,9 +1271,6 @@ summary:focus-visible {
   }
   .result {
     position: static;
-  }
-  .result-area.is-stale {
-    opacity: 1;
   }
   .resultbox,
   .core,
@@ -1548,7 +1543,7 @@ html[data-theme='dark'] .pwa-install:hover {
           </button>
           <div class="version">
             VO (EU) 2024/573 · Logikstand <span id="logic-date">22.12.2026</span> · App
-            <span id="app-version-label">1.2.2</span>
+            <span id="app-version-label">1.2.3</span>
           </div>
         </div>
       </div>
@@ -1566,6 +1561,9 @@ html[data-theme='dark'] .pwa-install:hover {
       <h3>Eingaben</h3>
       <table class="print-inputs" id="print-inputs"></table>
       <h3>Ergebnis</h3>
+      <div id="print-result">
+        <p>Keine Bewertung möglich. Bitte die Prüfung vor dem Drucken erneut öffnen.</p>
+      </div>
     </section>
 
     <main>
@@ -2059,7 +2057,7 @@ html[data-theme='dark'] .pwa-install:hover {
 (() => {
   // Wird von scripts/sync.mjs gesetzt (Quelle: package.json). Die Kopfzeile zeigt diesen Wert,
   // damit immer die Version der tatsächlich rechnenden Regeln sichtbar ist.
-  const RULES_VERSION = '1.2.2';
+  const RULES_VERSION = '1.2.3';
 
   const fmt = value => new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 }).format(value);
 
@@ -2544,7 +2542,7 @@ html[data-theme='dark'] .pwa-install:hover {
     <script>
 // GENERATED from data/legal-sources.json by scripts/sync.mjs – do not edit by hand.
 globalThis.FGasLegal = Object.freeze({
-  "appVersion": "1.2.2",
+  "appVersion": "1.2.3",
   "legalBasis": {
     "title": "Verordnung (EU) 2024/573 über fluorierte Treibhausgase",
     "celex": "32024R0573",
@@ -2912,7 +2910,7 @@ globalThis.FGasLegal = Object.freeze({
 
   const YEAR_MIN = 2025;
   const YEAR_MAX = 2045;
-  const DEFAULT_YEAR = Math.min(YEAR_MAX, Math.max(YEAR_MIN, new Date().getFullYear()));
+  const currentYear = () => Math.min(YEAR_MAX, Math.max(YEAR_MIN, new Date().getFullYear()));
 
   /** Zahlenfelder: Beschriftung für Fehlermeldungen und Grenzen. */
   const NUMBER_SPECS = {
@@ -3020,7 +3018,7 @@ globalThis.FGasLegal = Object.freeze({
   const numberValue = id => $(id).valueAsNumber;
   const yearValue = id => {
     const n = $(id).valueAsNumber;
-    return Number.isInteger(n) && n >= YEAR_MIN && n <= YEAR_MAX ? n : DEFAULT_YEAR;
+    return Number.isInteger(n) && n >= YEAR_MIN && n <= YEAR_MAX ? n : currentYear();
   };
 
   function collectErrors(ids) {
@@ -3890,8 +3888,12 @@ globalThis.FGasLegal = Object.freeze({
     return rows;
   }
 
-  let closedForPrint = [];
   function preparePrint() {
+    // Nicht das ggf. veraltete Bildschirm-Ergebnis drucken, sondern Eingaben
+    // und Ergebnis aus derselben aktuellen Berechnung übernehmen.
+    const cfg = ROUTES[activeRoute];
+    cfg.prepare();
+    const result = cfg.compute();
     const rows = collectInputs();
     $('print-inputs').innerHTML = rows
       .map(([label, value]) => h`<tr><th scope="row">${label}</th><td>${value}</td></tr>`.text)
@@ -3900,20 +3902,26 @@ globalThis.FGasLegal = Object.freeze({
     const stamp = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long', timeStyle: 'short' }).format(now);
     $('print-meta').textContent =
       `${ROUTES[activeRoute].title} · Erstellt am ${stamp} Uhr · App ${$('app-version-label').textContent} · VO (EU) 2024/573 · Logikstand ${$('logic-date').textContent}`;
-    const closed = [...$(ROUTES[activeRoute].container).querySelectorAll('details:not([open])')];
-    closedForPrint = [...new Set([...closedForPrint, ...closed])];
-    closed.forEach(d => {
+    const output = $('print-result');
+    const view = result.errors
+      ? {
+          cls: 'bad',
+          status: 'Eingaben ungültig',
+          title: 'Keine Bewertung möglich',
+          explain: 'Die aktuellen Eingaben sind ungültig. Es wird kein früheres Ergebnis ausgegeben.',
+          body: h`<ul>${Object.values(result.errors).map(message => h`<li>${message}</li>`)}</ul>`,
+          details: raw('')
+        }
+      : result.view;
+    output.innerHTML = resultHtml(view);
+    output.querySelectorAll('details').forEach(d => {
       d.open = true;
     });
+    return !result.errors;
   }
-  function restoreAfterPrint() {
-    closedForPrint.forEach(d => {
-      d.open = false;
-    });
-    closedForPrint = [];
-  }
+
+  // Auch Strg+P, Browser-Menü und Systemdruck müssen neu validieren.
   window.addEventListener('beforeprint', preparePrint);
-  window.addEventListener('afterprint', restoreAfterPrint);
 
   async function copyLink() {
     clearTimeout(hashTimer);
@@ -3938,7 +3946,7 @@ globalThis.FGasLegal = Object.freeze({
           0,
           [...el.options].findIndex(o => o.defaultSelected)
         );
-      else el.value = el.defaultValue;
+      else el.value = NUMBER_SPECS[el.id]?.year ? String(currentYear()) : el.defaultValue;
     });
     scope.querySelectorAll('details').forEach(d => {
       d.open = false;
@@ -3953,16 +3961,16 @@ globalThis.FGasLegal = Object.freeze({
     if (!button) return;
     const action = button.dataset.action;
     if (action === 'pdf') {
-      preparePrint();
-      toast('Im Druckdialog „Als PDF speichern“ wählen');
-      setTimeout(() => window.print(), 120);
+      if (!preparePrint()) {
+        update(activeRoute, { commit: true });
+        toast('PDF nicht erstellt – bitte ungültige Eingaben korrigieren');
+        return;
+      }
+      window.print();
     } else if (action === 'share') {
       copyLink();
     } else if (action === 'reset') {
       resetInputs($(`ws-${activeRoute}`));
-      ['s-year', 'n-year'].forEach(id => {
-        $(id).value = String(DEFAULT_YEAR);
-      });
       clearFieldErrors(activeRoute);
       update(activeRoute);
       toast('Eingaben zurückgesetzt');
@@ -4022,12 +4030,7 @@ globalThis.FGasLegal = Object.freeze({
   fillSelect('l-rf', DEFAULT_RF.l, false);
   fillSelect('s-rf', DEFAULT_RF.s, false);
   fillSelect('n-rf', DEFAULT_RF.n, true);
-  // Jahr-Standard ist das aktuelle Jahr (nicht fest im HTML).
-  ['s-year', 'n-year'].forEach(id => {
-    $(id).defaultValue = String(DEFAULT_YEAR);
-    $(id).value = String(DEFAULT_YEAR);
-  });
-
+  // resetInputs setzt das Jahr bei jedem Aufruf auf das aktuelle Kalenderjahr.
   // Browser-Formularwiederherstellung (z. B. Firefox) verwerfen: jede Sitzung startet frisch.
   resetInputs();
 

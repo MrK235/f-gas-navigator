@@ -25,6 +25,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install test dependencies
+        run: npm ci
       - name: Check calculation and monitor tests
         run: npm test
       - name: Query EUR-Lex CELLAR
