@@ -107,6 +107,45 @@ for (const standalone of [false, true]) {
     assert.doesNotMatch(printResult(), /Keine Bewertung möglich/);
   });
 
+  test(`${mode}: both mixture metrics, required intervals and unknown custom cases in screen and print`, async t => {
+    const app = await openApp(t, { standalone });
+    const { $, set, click, printResult, nativePrint, applyHash } = app;
+    for (const [hash, interval, mass] of [
+      ['#leak?rf=R455A&charge=1.4&det=no', 12, '1,057'],
+      ['#leak?rf=R513A&charge=2&det=yes', 24, '1,12'],
+      ['#leak?rf=R449A&charge=55.9&det=no', 6, '14,1427'],
+      ['#leak?rf=R455A&charge=135&det=no', 3, '101,925']
+    ]) {
+      applyHash(hash);
+      click('leak', 'pdf');
+      for (const result of [$('leak-result').textContent, printResult()]) {
+        assert.match(result, new RegExp(`alle ${interval} Monate`));
+        assert.match(result, /Bewertungsmenge Anhang I/);
+        assert.match(result, /Bewertungsmenge Anhang II Gruppe 1/);
+        assert.ok(result.includes(mass));
+      }
+    }
+    assert.match(printResult(), /Leckage-Erkennungssystem vorgeschrieben/);
+    applyHash('#leak?rf=custom&charge=1.4&grp=annex1&gwp=146');
+    nativePrint();
+    assert.match(printResult(), /Keine Bewertung möglich/);
+    assert.doesNotMatch(printResult(), /Keine regelmäßige Pflicht/);
+    assert.match($('leak-result').textContent, /Zusammensetzung ungeklärt/);
+    applyHash('#leak?rf=R999&charge=1');
+    assert.match($('leak-result').textContent, /Keine Bewertung möglich/);
+    applyHash('#leak?rf=custom&charge=5&grp=annex1pure&gwp=1000');
+    nativePrint();
+    assert.match(printResult(), /alle 12 Monate/);
+    set('l-charge', '4.999999999');
+    nativePrint();
+    assert.match(printResult(), /Keine regelmäßige Pflicht/);
+    assert.match(printResult(), /< 5/);
+    set('l-charge', '5');
+    nativePrint();
+    assert.match(printResult(), /≥ 5/);
+    assert.match(printResult(), /alle 12 Monate/);
+  });
+
   test(`${mode}: invalid Service year and Neuanlage power cannot print an earlier evaluation`, async t => {
     const app = await openApp(t, { standalone });
     app.route('service');

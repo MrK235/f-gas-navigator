@@ -1,19 +1,26 @@
 (() => {
   // Wird von scripts/sync.mjs gesetzt (Quelle: package.json). Die Kopfzeile zeigt diesen Wert,
   // damit immer die Version der tatsächlich rechnenden Regeln sichtbar ist.
-  const RULES_VERSION = '1.2.3';
+  const RULES_VERSION = '1.2.4';
 
   const fmt = value => new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 }).format(value);
 
   /** Returns the Article 5 interval plan for F-gases and Annex II group 1 gases. */
   function getLeakInspectionPlan({ charge, group, gwp = 0, hermetic = false, residential = false, detection = false }) {
+    const metric = group === 'annex2' ? charge : (charge * gwp) / 1000;
+    return leakGroupPlan(metric, group, {
+      hermetic,
+      residentialExemption: hermetic && residential && charge < 3,
+      detection
+    });
+  }
+
+  function leakGroupPlan(metric, group, { hermetic = false, residentialExemption = false, detection = false }) {
     const annexII = group === 'annex2';
-    const metric = annexII ? charge : (charge * gwp) / 1000;
     const low = annexII ? 1 : 5;
     const mid = annexII ? 10 : 50;
     const high = annexII ? 100 : 500;
-    const hermeticExemption = hermetic && (annexII ? charge < 2 : metric < 10);
-    const residentialExemption = hermetic && residential && charge < 3;
+    const hermeticExemption = hermetic && metric < (annexII ? 2 : 10);
     const exempt = hermeticExemption || residentialExemption;
     const belowThreshold = metric < low;
     const baseInterval = metric < mid ? 12 : metric < high ? 6 : 3;
@@ -28,6 +35,100 @@
       interval: detection ? baseInterval * 2 : baseInterval,
       mandatoryDetection: metric >= high,
       unit: annexII ? 'kg Anhang-II-Gruppe-1-Gas' : 't CO₂e'
+    };
+  }
+
+  // Massenanteile in Promille, Stoffgruppen und GWP ausschließlich für Art. 5/6.
+  // UBA GWP-/Gemischtabelle, Stand 12/2026, sowie Anhang I der VO (EU) 2024/573.
+  // Der tabellierte Gesamt-GWP für Art. 13 / Anhang IV bleibt unverändert.
+  const LEAK_COMPONENTS = {
+    R32: { group: 'annex1', gwp: 675 },
+    R125: { group: 'annex1', gwp: 3500 },
+    R134a: { group: 'annex1', gwp: 1430 },
+    R143a: { group: 'annex1', gwp: 4470 },
+    R227ea: { group: 'annex1', gwp: 3220 },
+    R1234yf: { group: 'annex2' },
+    R1234ze: { group: 'annex2' },
+    R1233zd: { group: 'annex2' },
+    R744: { group: 'natural' },
+    R290: { group: 'natural' },
+    R717: { group: 'natural' }
+  };
+  const LEAK_COMPOSITIONS = {
+    R32: { R32: 1000 },
+    R134a: { R134a: 1000 },
+    R404A: { R125: 440, R143a: 520, R134a: 40 },
+    R410A: { R32: 500, R125: 500 },
+    R448A: { R32: 260, R125: 260, R134a: 210, R1234yf: 200, R1234ze: 70 },
+    R449A: { R32: 243, R125: 247, R134a: 257, R1234yf: 253 },
+    R450A: { R134a: 420, R1234ze: 580 },
+    R513A: { R134a: 440, R1234yf: 560 },
+    R515B: { R227ea: 89, R1234ze: 911 },
+    R454B: { R32: 689, R1234yf: 311 },
+    R454C: { R32: 215, R1234yf: 785 },
+    R455A: { R32: 215, R1234yf: 755, R744: 30 },
+    R1234yf: { R1234yf: 1000 },
+    R1234ze: { R1234ze: 1000 },
+    R1233zd: { R1233zd: 1000 },
+    R744: { R744: 1000 },
+    R290: { R290: 1000 },
+    R717: { R717: 1000 }
+  };
+
+  /**
+   * Art. 5/6: nicht den Gesamt-GWP eines Gemischs für die Anhang-I-Schwellen
+   * verwenden. Beide regulierten Stoffgruppen separat auswerten, bei Pflicht
+   * das kürzere Intervall wählen. Kein grünes Ergebnis bei unbekannter Zusammensetzung.
+   */
+  function getLeakAssessment({ charge, refrigerant, hermetic = false, residential = false, detection = false }) {
+    if (!Number.isFinite(charge) || charge < 0 || !refrigerant) return { known: false };
+    let annex1 = 0,
+      annex2 = 0,
+      weightedGwp = 0;
+    if (refrigerant.id === 'custom') {
+      // Das frühere „annex1“ bedeutete auch unbekannte HFKW-haltige Gemische.
+      // Nur explizit vollständig zugeordnete Kältemittel sind bewertbar.
+      if (refrigerant.group === 'annex1pure' && Number.isFinite(refrigerant.gwp) && refrigerant.gwp > 0) {
+        annex1 = 1000;
+        weightedGwp = 1000 * refrigerant.gwp;
+      } else if (refrigerant.group === 'annex2') annex2 = 1000;
+      else if (refrigerant.group !== 'natural') return { known: false };
+    } else {
+      const composition = Object.hasOwn(LEAK_COMPOSITIONS, refrigerant.id) && LEAK_COMPOSITIONS[refrigerant.id];
+      if (!composition || Object.values(composition).reduce((a, b) => a + b, 0) !== 1000) return { known: false };
+      for (const [id, fraction] of Object.entries(composition)) {
+        const component = LEAK_COMPONENTS[id];
+        if (!component) return { known: false };
+        if (component.group === 'annex1') {
+          annex1 += fraction;
+          weightedGwp += fraction * component.gwp;
+        } else if (component.group === 'annex2') annex2 += fraction;
+      }
+    }
+    const fluorinatedKg = (charge * (annex1 + annex2)) / 1000;
+    const annex1T = (charge * weightedGwp) / 1000000;
+    const annex2Kg = (charge * annex2) / 1000;
+    if (![fluorinatedKg, annex1T, annex2Kg].every(Number.isFinite)) return { known: false };
+    // Wohngebäude-Ausnahme: Masse der fluorierten Gase, ohne z.B. CO₂ in R455A.
+    const residentialExemption = hermetic && residential && fluorinatedKg < 3;
+    const plans = [];
+    if (annex1) plans.push({ group: 'annex1', ...leakGroupPlan(annex1T, 'annex1', { hermetic, detection }) });
+    if (annex2) plans.push({ group: 'annex2', ...leakGroupPlan(annex2Kg, 'annex2', { hermetic, detection }) });
+    const required = plans.filter(p => !residentialExemption && !p.exempt && !p.belowThreshold);
+    const mandatoryDetection = plans.some(p => p.mandatoryDetection);
+    const baseInterval = required.length ? Math.min(...required.map(p => p.baseInterval)) : null;
+    return {
+      known: true,
+      plans,
+      annex1T,
+      annex2Kg,
+      fluorinatedKg,
+      residentialExemption,
+      mandatoryDetection,
+      exempt: !required.length && (residentialExemption || plans.some(p => p.exempt && !p.belowThreshold)),
+      required: required.length > 0,
+      baseInterval,
+      interval: baseInterval === null ? null : detection ? baseInterval * 2 : baseInterval
     };
   }
 
@@ -470,6 +571,7 @@
   globalThis.FGasRules = Object.freeze({
     RULES_VERSION,
     getLeakInspectionPlan,
+    getLeakAssessment,
     assessServiceRF,
     isCardExceptionEligible,
     isSemiconductorExceptionEligible,

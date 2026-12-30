@@ -17,11 +17,11 @@
     <meta name="apple-mobile-web-app-title" content="F-Gase" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="application-name" content="MELZER F-Gase Navigator" />
-    <meta name="app-version" content="1.2.3" />
-    <script src="./js/theme-init.js?v=1.2.3"></script>
-    <link rel="stylesheet" href="./css/styles.css?v=1.2.3" />
+    <meta name="app-version" content="1.2.4" />
+    <script src="./js/theme-init.js?v=1.2.4"></script>
+    <link rel="stylesheet" href="./css/styles.css?v=1.2.4" />
 
-    <link rel="stylesheet" href="./css/pwa.css?v=1.2.3" />
+    <link rel="stylesheet" href="./css/pwa.css?v=1.2.4" />
   </head>
   <body>
     <header>
@@ -74,8 +74,8 @@
             <span id="theme-label">Auto</span>
           </button>
           <div class="version">
-            VO (EU) 2024/573 · Logikstand <span id="logic-date">22.12.2026</span> · App
-            <span id="app-version-label">1.2.3</span>
+            VO (EU) 2024/573 · Logikstand <span id="logic-date">30.12.2026</span> · App
+            <span id="app-version-label">1.2.4</span>
           </div>
         </div>
       </div>
@@ -203,13 +203,17 @@
                 <div>
                   <label class="flabel" for="l-group">Gruppe des Kältemittels</label>
                   <select id="l-group">
-                    <option value="annex1" selected>Anhang I / HFKW-haltig</option>
-                    <option value="annex2">Anhang II Gruppe 1 / reines HFO-HCFO</option>
+                    <option value="annex1" selected>Gemisch / Zusammensetzung unbekannt</option>
+                    <option value="annex1pure">100 % Anhang I</option>
+                    <option value="annex2">100 % Anhang II Gruppe 1</option>
                     <option value="natural">Nicht fluoriert</option>
                   </select>
                 </div>
               </div>
-              <div class="small">Für Anhang-I-Gase/Gemische. Reine HFO/HCFO bitte als Anhang II auswählen.</div>
+              <div class="small">
+                Bei benutzerdefinierten Gemischen aus unterschiedlichen Stoffgruppen muss die Zusammensetzung separat
+                geprüft werden. Nur bei bestätigter vollständiger Zuordnung eine Stoffgruppe wählen.
+              </div>
             </div>
             <details class="advanced">
               <summary>Erweiterte Angaben</summary>
@@ -585,10 +589,10 @@
         <button id="pwa-bar-primary" class="primary" type="button">OK</button>
       </div>
     </div>
-    <script defer src="./js/rules.js?v=1.2.3"></script>
-    <script defer src="./js/legal-data.js?v=1.2.3"></script>
-    <script defer src="./js/app.js?v=1.2.3"></script>
+    <script defer src="./js/rules.js?v=1.2.4"></script>
+    <script defer src="./js/legal-data.js?v=1.2.4"></script>
+    <script defer src="./js/app.js?v=1.2.4"></script>
 
-    <script defer src="./js/pwa.js?v=1.2.3"></script>
+    <script defer src="./js/pwa.js?v=1.2.4"></script>
   </body>
 </html>
