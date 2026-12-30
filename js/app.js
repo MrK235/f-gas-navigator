@@ -9,7 +9,7 @@
     findExceptionHints,
     isCardExceptionEligible,
     isSemiconductorExceptionEligible,
-    getLeakInspectionPlan,
+    getLeakAssessment,
     getNewEquipmentRule
   } = globalThis.FGasRules;
   const LEGAL = globalThis.FGasLegal;
@@ -184,6 +184,24 @@
       el.textContent = '';
       return;
     }
+    if (prefix === 'l' && r.id === 'custom') {
+      el.textContent =
+        r.group === 'annex1'
+          ? 'Zusammensetzung nicht bestätigt – keine abschließende Bewertung'
+          : r.group === 'annex1pure'
+            ? '100 % Anhang I (GWP der gesamten Füllung)'
+            : r.group === 'annex2'
+              ? '100 % Anhang II Gruppe 1'
+              : 'nicht fluoriert';
+      return;
+    }
+    if (prefix === 'l' && r.id !== 'custom') {
+      const plan = getLeakAssessment({ charge: 1, refrigerant: r });
+      if (plan.known && plan.plans.length === 2) {
+        el.textContent = `GWP ${fmt(r.gwp)} · Gemisch: Anhang I und Anhang II Gruppe 1`;
+        return;
+      }
+    }
     el.textContent =
       r.group === 'natural'
         ? `nicht fluoriert · GWP ${fmt(r.gwp)}`
@@ -318,6 +336,7 @@
    * ------------------------------------------------------------------ */
   function updateLeakFields() {
     showCustom('l');
+    $('l-gwp').parentElement.classList.toggle('hidden', val('l-group') !== 'annex1pure');
     const hermetic = checked('l-hermetic');
     const residential = $('l-residential');
     residential.disabled = !hermetic;
@@ -327,7 +346,7 @@
   function computeLeak() {
     const r = getRF('l');
     const ids = ['l-charge'];
-    if (r?.id === 'custom' && r.group === 'annex1') ids.push('l-gwp');
+    if (r?.id === 'custom' && r.group === 'annex1pure') ids.push('l-gwp');
     const errors = collectErrors(ids);
     if (Object.keys(errors).length) return { errors };
 
@@ -335,58 +354,85 @@
     const detection = radio('l-det') === 'yes';
     const hermetic = checked('l-hermetic');
     const residential = checked('l-residential');
+    const numeric = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 8 });
     const leakFacts = [
-      ['Kältemittel', `${r.name} · GWP ${fmt(r.gwp)}`],
-      ['Füllmenge', `${fmt(charge)} kg`]
+      ['Kältemittel', r.id === 'custom' && r.group !== 'annex1pure' ? r.name : `${r.name} · GWP ${fmt(r.gwp)}`],
+      ['Füllmenge', `${numeric.format(charge)} kg`]
     ];
     let title,
       explain,
-      body,
       status = 'Ergebnis',
-      cls = 'info';
+      cls = 'info',
+      warning = '';
+    const plan = getLeakAssessment({ charge, refrigerant: r, hermetic, residential, detection });
+    const groupLabel = p => (p.group === 'annex1' ? 'Anhang I' : 'Anhang II Gruppe 1');
+    // Das Band zeigt ausdrücklich die Seite des Grenzwerts, auch wenn die
+    // gerundete Zahl optisch auf dem Grenzwert liegt.
+    const band = p => {
+      const thresholds = [p.low, p.mid, p.high, ...(hermetic ? [p.group === 'annex1' ? 10 : 2] : [])].sort(
+        (a, b) => a - b
+      );
+      const upper = thresholds.find(t => p.metric < t);
+      const lower = thresholds.filter(t => p.metric >= t).at(-1);
+      return [lower === undefined ? '' : `≥ ${fmt(lower)}`, upper === undefined ? '' : `< ${fmt(upper)}`]
+        .filter(Boolean)
+        .join(' / ');
+    };
 
-    if (r.group === 'natural') {
+    if (!plan.known) {
+      title = 'Keine Bewertung möglich';
+      cls = 'warn';
+      status = 'Zusammensetzung ungeklärt';
+      explain =
+        'Für Art. 5/6 sind die Anteile und GWP der Anhang-I-Stoffe sowie die Masse der Anhang-II-Gruppe-1-Stoffe erforderlich. Ein Gesamt-GWP allein genügt bei einem unbekannten Gemisch nicht.';
+    } else if (!plan.plans.length) {
       title = 'Keine F-Gas-Dichtheitskontrolle';
       cls = 'ok';
       status = 'nicht betroffen';
       explain = `${r.name} ist kein fluoriertes Treibhausgas. Die Prüfintervalle aus Art. 5 VO (EU) 2024/573 greifen hierfür nicht.`;
-      body = facts(leakFacts);
     } else {
-      const plan = getLeakInspectionPlan({ charge, group: r.group, gwp: r.gwp, hermetic, residential, detection });
-      const { metric, low, high, unit, exempt } = plan;
-      let warning = '';
-      if (exempt) {
+      if (r.id !== 'custom' && plan.plans.length > 1) {
+        leakFacts.push(['Gesamt-CO₂e (tabellierter GWP, nur Information)', `${fmt((charge * r.gwp) / 1000)} t CO₂e`]);
+      }
+      for (const p of plan.plans) {
+        leakFacts.push([`Bewertungsmenge ${groupLabel(p)}`, `${numeric.format(p.metric)} ${p.unit} (${band(p)})`]);
+      }
+      if (plan.plans.length > 1 || residential)
+        leakFacts.push([
+          'F-Gas-Masse gesamt',
+          `${numeric.format(plan.fluorinatedKg)} kg${residential ? (plan.fluorinatedKg < 3 ? ' (< 3)' : ' (≥ 3)') : ''}`
+        ]);
+      if (!plan.required) {
         title = 'Keine regelmäßige Pflicht';
         cls = 'ok';
-        status = 'unter Ausnahme';
-        explain =
-          'Die hermetisch geschlossene und gekennzeichnete Anlage liegt unter der einschlägigen Ausnahmegrenze.';
-      } else if (plan.belowThreshold) {
-        title = 'Keine regelmäßige Pflicht';
-        cls = 'ok';
-        status = 'unter Mengenschwelle';
-        explain = `Die Menge liegt unter ${fmt(low)} ${unit}.`;
+        status = plan.exempt ? 'unter Ausnahme' : 'unter Mengenschwelle';
+        explain = plan.exempt
+          ? 'Die hermetisch geschlossene und gekennzeichnete Anlage erfüllt die einschlägigen Ausnahmegrenzen für alle betroffenen Stoffgruppen.'
+          : 'Alle betroffenen Stoffgruppen liegen unter ihren jeweiligen Mengenschwellen.';
       } else {
         title = `alle ${plan.interval} Monate`;
-        cls = plan.mandatoryDetection && !detection ? 'warn' : 'info';
+        cls = 'info';
         status = 'Dichtheitsprüfung';
-        explain = `Regelintervall nach Art. 5: ${plan.baseInterval} Monate${detection ? `; mit Leckage-Erkennung ${plan.interval} Monate` : ''}.`;
-        if (plan.mandatoryDetection && !detection) {
-          warning = core(
-            'warncore',
-            h`<p><b>Leckage-Erkennungssystem vorgeschrieben.</b></p><p>Ab ${fmt(high)} ${unit} verlangt Art. 6 ein automatisches Leckage-Erkennungssystem. Mit System beträgt das Kontrollintervall ${plan.baseInterval * 2} Monate.</p>`
-          );
-        }
+        explain = `Maßgeblich ist das kürzeste erforderliche Intervall der betroffenen Stoffgruppen: ${plan.baseInterval} Monate${detection ? `; mit Leckage-Erkennung ${plan.interval} Monate` : ''}.`;
       }
-      leakFacts.push(
-        ['Bewertungsmenge', `${fmt(metric)} ${unit}`],
-        ['Leckage-Erkennungssystem', detection ? 'ja' : 'nein'],
-        ['Hermetisch', hermetic ? (residential ? 'ja, gekennzeichnet · Wohngebäude' : 'ja, gekennzeichnet') : 'nein']
-      );
-      body = [facts(leakFacts), warning];
+      if (plan.mandatoryDetection && !detection) {
+        cls = 'warn';
+        const limits = plan.plans
+          .filter(p => p.mandatoryDetection)
+          .map(p => `${fmt(p.high)} ${p.unit}`)
+          .join(' / ');
+        warning = core(
+          'warncore',
+          h`<p><b>Leckage-Erkennungssystem vorgeschrieben.</b></p><p>Art. 6: Schwelle erreicht (${limits}). Mit System beträgt das Kontrollintervall, soweit erforderlich, ${plan.baseInterval === null ? 'projektbezogen prüfen' : plan.baseInterval * 2 + ' Monate'}.</p>`
+        );
+      }
     }
-
-    const detail = h`<p><b>Schwellen:</b> Anhang I: ab 5 / 50 / 500 t CO₂e → 12 / 6 / 3 Monate. Mit Leckage-Erkennung: 24 / 12 / 6 Monate. Anhang II Gruppe 1: ab 1 / 10 / 100 kg mit denselben Intervallen.</p><p>Hermetisch und gekennzeichnet: keine regelmäßige Kontrolle unter 10 t CO₂e (Anhang I) bzw. unter 2 kg (Anhang II Gruppe 1). In Wohngebäuden zusätzlich unter 3 kg F-Gas.</p>`;
+    leakFacts.push(
+      ['Leckage-Erkennungssystem', detection ? 'ja' : 'nein'],
+      ['Hermetisch', hermetic ? (residential ? 'ja, gekennzeichnet · Wohngebäude' : 'ja, gekennzeichnet') : 'nein']
+    );
+    const body = [facts(leakFacts), warning];
+    const detail = h`<p><b>Schwellen:</b> Anhang I: ab 5 / 50 / 500 t CO₂e → 12 / 6 / 3 Monate. Mit Leckage-Erkennung: 24 / 12 / 6 Monate. Anhang II Gruppe 1: ab 1 / 10 / 100 kg mit denselben Intervallen.</p><p>Gemische: Anhang-I-CO₂e aus den GWP der enthaltenen Anhang-I-Stoffe; Anhang-II-Gruppe-1-Masse separat. Das strengere erforderliche Intervall gilt. Hermetisch und gekennzeichnet: unter 10 t CO₂e bzw. unter 2 kg je Gruppe. In Wohngebäuden zusätzlich unter 3 kg fluorierte Gase insgesamt. Kein Ersatz für die projektbezogene Prüfung der Voraussetzungen.</p>`;
     return {
       view: {
         status,
@@ -394,7 +440,12 @@
         title,
         explain,
         body: raw(part(body)),
-        details: sourcesBlock(detail, [legalRef('leakArt5'), legalRef('leakArt6')])
+        details: sourcesBlock(detail, [
+          legalRef('leakArt5'),
+          legalRef('leakArt6'),
+          legalRef('ubaLeak'),
+          legalRef('ubaComposition')
+        ])
       }
     };
   }
@@ -1032,6 +1083,12 @@
     resetInputs($(`ws-${name}`));
     for (const [key, spec] of Object.entries(ROUTES[name].params)) {
       if (params.has(key)) writeField(spec, params.get(key));
+    }
+    // Ein unbekanntes Kältemittel aus einem Link nicht still durch den
+    // Standard R449A ersetzen.
+    if (name === 'leak' && params.has('rf') && ![...$('l-rf').options].some(o => o.value === params.get('rf'))) {
+      $('l-rf').value = 'custom';
+      $('l-group').value = 'annex1';
     }
     route(name);
     update(name, { commit: true });

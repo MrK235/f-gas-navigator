@@ -1,6 +1,6 @@
 // GENERATED from data/legal-sources.json by scripts/sync.mjs – do not edit by hand.
 globalThis.FGasLegal = Object.freeze({
-  "appVersion": "1.2.3",
+  "appVersion": "1.2.4",
   "legalBasis": {
     "title": "Verordnung (EU) 2024/573 über fluorierte Treibhausgase",
     "celex": "32024R0573",
@@ -9,7 +9,7 @@ globalThis.FGasLegal = Object.freeze({
     "pdfPages": 67,
     "consolidatedUrl": "https://eur-lex.europa.eu/legal-content/DE/ALL/?uri=CELEX%3A02024R0573-20240220",
     "commissionUrl": "https://climate.ec.europa.eu/areas-action/fluorinated-greenhouse-gases_en",
-    "reviewedAt": "2026-12-22"
+    "reviewedAt": "2026-12-30"
   },
   "references": {
     "leakArt5": {
@@ -63,6 +63,16 @@ globalThis.FGasLegal = Object.freeze({
       "label": "Berichtigung 24.03.2025 – Nr. 13",
       "href": "https://eur-lex.europa.eu/eli/reg/2024/573/corrigendum/2025-03-24/oj/deu/pdf",
       "meta": "Korrektur zu GWP 750 oder mehr bei Chiller >12 kW"
+    },
+    "ubaLeak": {
+      "label": "UBA FAQ 2.1 – Gemische und Dichtheitskontrollen",
+      "href": "https://www.umweltbundesamt.de/themen/klima-energie/fluorierte-treibhausgase-fckw/rechtliche-regelungen/haeufig-gestellte-fragen-zur-f-gas-verordnung/abschnitt-2-dichtheitskontrollen",
+      "meta": "Stand 04.09.2026 · Prüfung beider Stoffgruppen"
+    },
+    "ubaComposition": {
+      "label": "UBA – GWP und Zusammensetzung von Kältemittelgemischen",
+      "href": "https://www.umweltbundesamt.de/system/files/document/2026-12_Treibhauspotentiale_GWP_AR4_AR5_AR6_VO2024-573_Homepage_deutsch.pdf",
+      "meta": "Stand Dezember 2026 · Zusammensetzung in Massenanteilen"
     }
   },
   "exceptions": [
